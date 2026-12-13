@@ -243,6 +243,17 @@ class ServerTest(HomeBase):
         got = call("write", {"path": self.path, "content": "on disk\n"})
         self.assertIn("written on disk", got["content"][0]["text"])
 
+    def guard(self, channel, path):
+        """What the apps say to agent `channel` about to change `path` with its harness's own edit tools, as its run's
+        edit guard asks (POST /api/apps/guard): why it may not, else None. Asked with a run token of the agent's, minted
+        in the test's home, as a run's edit guard sends one: Galaxia refuses a call made as an agent with none."""
+        from galaxia.agents.execution.runtime import run_tokens
+        query = urllib.parse.urlencode({"gatherer": "g", "channel": channel})
+        status, got, _ = self.d.ask("POST", f"/api/apps/guard?{query}", {"path": path},
+                                    headers={"Authorization": f"Bearer {run_tokens.mint(channel, home=self.d.home)}"})
+        self.assertLess(status, 400, got)
+        return got.get("deny")
+
     def test_review_covers_every_file_of_its_folder_open_or_not(self):
         """Review: an agent's change to a file no page has open is a proposal too -- the file opened for it by the
         shared files, kept while it waits, the file on disk as it was until it is accepted -- read back with it in,
@@ -265,8 +276,12 @@ class ServerTest(HomeBase):
         read = text("read", {"path": inner})
         self.assertIn("In the folder of the user's Filer (Review)", read)
         self.assertIn("Bee, proposed.", read)                            # its own, in
-        self.assertIn("filer_edit", self.d.guard("g", "c1", inner))      # its own Edit: pointed at filer_edit
-        self.assertIsNone(self.d.guard("g", "c2", inner))                # an agent not attached: its own tools
+        query = urllib.parse.urlencode({"gatherer": "g", "channel": "c1"})       # with no token, or another's: refused
+        for headers in (None, {"Authorization": "Bearer not-a-token"}):
+            self.assertIn(self.d.ask("POST", f"/api/apps/guard?{query}", {"path": inner}, headers=headers)[0],
+                          (401, 403), headers)
+        self.assertIn("filer_edit", self.guard("c1", inner))      # its own Edit: pointed at filer_edit
+        self.assertIn("filer_edit", self.guard("c2", inner))             # another agent of its group: told too
         listing = self.ask("GET", f"edit/list?{urllib.parse.urlencode({'dir': self.root, 'root': self.root})}")[1]
         self.assertEqual({e["name"]: e["proposed"] for e in listing["entries"]}, {"sub": 1, "a.md": 0})
         found = lambda: self.ask("GET", f"edit/proposals?{urllib.parse.urlencode({'root': self.root})}")[1]["files"]   # noqa: E731
@@ -285,9 +300,9 @@ class ServerTest(HomeBase):
             self.assertEqual(fh.read(), "hi\n")
         self.ask("POST", "mode", {"mode": "handsoff"})
         self.assertIn("Ask them first", text("edit", {"path": inner, "old_string": "Bee", "new_string": "Wasp"}))
-        self.assertIn("Hands off", self.d.guard("g", "c1", inner))
+        self.assertIn("Hands off", self.guard("c1", inner))
         self.ask("POST", "mode", {"mode": "live"})                       # live: a file open nowhere, on disk
-        self.assertIsNone(self.d.guard("g", "c1", inner))
+        self.assertIsNone(self.guard("c1", inner))
         self.assertIn("written on disk", text("edit", {"path": inner, "old_string": "Bee", "new_string": "Wasp"}))
 
     def test_the_panel_s_code_is_served_by_its_backend_on_the_app_s_origin_not_the_dashboard_s(self):
