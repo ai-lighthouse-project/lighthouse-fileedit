@@ -41,6 +41,9 @@ export default defineConfig({
   webServer: {
     command: `${PYTHON} -m galaxia.testing.serve --app tests/filer --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}/api/home`,
+    // its control routes answered (/_test/attach: an agent put with the app as an app puts its own -- Galaxia's
+    // openApp, for an app opened with an agent)
+    env: { ...process.env, GALAXIA_SERVE_TEST_CONTROL: "1" } as Record<string, string>,
     reuseExistingServer: false,
     timeout: 120_000,
     stdout: "ignore",

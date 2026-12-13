@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Page } from "@playwright/test";
-import { appFrame, expect, test } from "./galaxia/test";
+import { appFrame, expect, openApp, test } from "./galaxia/test";
 import { CODEX, GATHERER, NOW, openActor } from "./galaxia/home";
 
 const CODEX_CHANNEL = "019a1f2b-3c4d-7e5f-8a9b-0c1d2e3f4a5b";
@@ -28,9 +28,8 @@ async function openFiler(page: Page, files: Record<string, string>) {
       if (e.name in files) e.writers = [{ gatherer: GATHERER, channel: CODEX_CHANNEL, at: NOW - 60, how: "modified" }];
     await route.fulfill({ json: got });
   });
-  const opened = await page.request.post("/api/apps/open", {
-    data: { app: "filer", gatherer: GATHERER, folder: dir, channel: CODEX_CHANNEL },
-  });
+  // opened, and its agent put with it in its task (Galaxia's openApp: an app opened for an agent is only opened)
+  const opened = await openApp(page, { data: { app: "filer", gatherer: GATHERER, folder: dir, channel: CODEX_CHANNEL } });
   expect(opened.ok()).toBe(true);
   await openActor(page, CODEX); // its task's app opened with it
   const pane = page.locator("#top-row > .app-pane[data-app=filer]").filter({ visible: true });
