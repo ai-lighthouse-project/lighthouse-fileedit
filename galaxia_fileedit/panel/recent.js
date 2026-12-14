@@ -41,9 +41,9 @@ function edWindowSet(secs) {
 }
 // The picker, over the tree: "Changes: last 30 min ▾".
 export function edWindowPick() {
-  const sel = el("select", { "aria-label": "Show actors' changes from the last", onchange: (ev) => edWindowSet(Number(ev.target.value)) },
+  const sel = el("select", { "aria-label": "Show agents' changes from the last", onchange: (ev) => edWindowSet(Number(ev.target.value)) },
     ...ED_WINDOWS.map(([v, said]) => el("option", { value: String(v), selected: v === ed.window ? "" : null, text: `last ${said}` })));
-  return el("label", { class: "ed-window", title: "Which actors' changes the tree, the file and its header show" },
+  return el("label", { class: "ed-window", title: "Which agents' changes the tree, the file and its header show" },
     el("span", { class: "lbl", text: "Changes:" }), sel);
 }
 export const edSince = () => Math.floor(Date.now() / 1000 - ed.window);
@@ -155,7 +155,7 @@ export function edDrawChanges() {
   const doc = ed.s && ed.s.view ? ed.s.view.state.doc.toString() : "";
   side.replaceChildren(
     el("div", { class: "ed-ch-h" },
-      el("span", { class: "t", title: `Actors' changes to ${edRel(c.path)} in the last ${edWindowSaid()}` },
+      el("span", { class: "t", title: `Agents' changes to ${edRel(c.path)} in the last ${edWindowSaid()}` },
         el("b", { text: "Changes" }), ` · last ${edWindowSaid()}`),
       el("button", { type: "button", class: "ed-ch-x", title: "Close", "aria-label": "Close the changes", onclick: edChangesClose }, "×")),
     ...(!r || (r.loading && !list.length) ? [el("div", { class: "none", text: "Loading…" })]
@@ -185,9 +185,9 @@ function edChangeView(x, doc, w) {
 export function edStartOpen(path, dir, x, y) {
   edStartClose();
   const harnesses = (state.home && state.home.harnesses) || [];
-  if (!galaxia || !harnesses.length) { edNote("No harness can start an actor here.", true); return; }
+  if (!galaxia || !harnesses.length) { edNote("No harness can start an agent here.", true); return; }
   const folder = dir ? path : edDir(path);
-  const ask = el("textarea", { class: "ed-send-ask", rows: "3", "aria-label": "What the new actor should do",
+  const ask = el("textarea", { class: "ed-send-ask", rows: "3", "aria-label": "What the new agent should do",
     placeholder: "What should it do?" });
   if (!dir) ask.value = `${path}\n\n`;
   let on = 0;
@@ -197,8 +197,8 @@ export function edStartOpen(path, dir, x, y) {
     onclick: () => { on = i; drawPick(); ask.focus(); } }, h.label)));
   drawPick();
   const go = el("button", { type: "button", class: "primary", onclick: () => edStartGo() }, "Start");
-  const box = el("div", { class: "ed-sendpop ed-startpop", role: "dialog", "aria-label": "Start an actor here" },
-    el("div", { class: "ed-send-hd", title: folder, text: `Start an actor in ${edTilde(folder)}` }),
+  const box = el("div", { class: "ed-sendpop ed-startpop", role: "dialog", "aria-label": "Start an agent here" },
+    el("div", { class: "ed-send-hd", title: folder, text: `Start an agent in ${edTilde(folder)}` }),
     pick, ask, el("div", { class: "ed-start-ft" }, el("span", { class: "ed-send-ft", text: "↵ start · ⇧↵ new line · Esc close" }), go));
   const p = ed.starting = { box, ask, folder, harness: () => harnesses[on].name, off: null };
   ask.addEventListener("keydown", (ev) => {
@@ -234,7 +234,7 @@ async function edStartGo() {
   edStartClose();
   try {
     const channel = await galaxia.agents.start(text, { harness, folder, attach: false });
-    edNote(`Started an actor in ${edTilde(folder)}`);
+    edNote(`Started an agent in ${edTilde(folder)}`);
     if (channel) await galaxia.ui.show(channel);
   } catch (e) {
     edNote(`Not started: ${e.message}`, true);

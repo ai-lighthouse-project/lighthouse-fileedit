@@ -1,7 +1,7 @@
 # galaxia-fileedit
 
 The file editor [Galaxia](https://github.com/galaxia-hq/Galaxia)'s Files app and LaTeX editor are built on: a folder's
-files, each text file edited live -- the user, the actors and the file on disk together, in live documents the app's
+files, each text file edited live -- the user, the agents and the file on disk together, in live documents the app's
 own backend holds -- and any other file shown (an image, a PDF, a sound, a video). Its agents' file tools
 (`<app>_read`, `_edit`, `_write`, `_open`), the guard on their own edit tools, the mode (Live, Review, Hands off) and
 how changes on disk are taken come with it.
@@ -24,7 +24,7 @@ An app's pyproject names it at a tag (`galaxia_app` is not a dependency: Galaxia
 
 ```toml
 [project]
-dependencies = ["galaxia-fileedit @ git+https://github.com/galaxia-hq/galaxia-fileedit@v0.2.1"]
+dependencies = ["galaxia-fileedit @ git+https://github.com/galaxia-hq/galaxia-fileedit@v0.2.2"]
 ```
 
 Galaxia installs an app with dependencies into an environment of its own, so the library is fetched as the app is,
@@ -43,7 +43,7 @@ panel opens a file over a stream from its backend (`edit/open`, a Response.strea
 (`panels.on_close`) leaves the files it had open.
 
 Of Galaxia's shared files (`docs`) the library asks only what is not a live document: a folder's listing (each entry
-filled in with what the live documents say of it), a file's kind, Go to file's list, a new file or folder, an actor's
+filled in with what the live documents say of it), a file's kind, Go to file's list, a new file or folder, an agent's
 changes to a file (`docs.changes`) and who changed what (`docs.writers`). An app's own code reads a file as its panels
 have it through FileEdit (`FileEdit.docs(here).view(path, root)`), not Galaxia's `here.docs`, which no longer holds
 them.
@@ -102,7 +102,7 @@ An app being changed with it installs it from here instead of its tag: `pip inst
 app's venv (pycrdt with it).
 
 `vendor/editor.js` is built from `panel-src/` (CodeMirror, Yjs and their languages at the versions its lockfile pins,
-and Galaxia's highlighter, taken from a Galaxia checkout so an actor's changes are coloured as Galaxia's Chat colours
+and Galaxia's highlighter, taken from a Galaxia checkout so an agent's changes are coloured as Galaxia's Chat colours
 them):
 
 ```sh

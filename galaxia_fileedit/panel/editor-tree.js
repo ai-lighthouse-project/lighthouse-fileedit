@@ -270,7 +270,7 @@ function edPickDraw() {
     groups.push(["Parent folders", up]);
   }
   const theirs = edFolders().filter(([d]) => d !== ed.root && has(d));
-  groups.push(["Actors' folders", theirs.map(([d, v]) => ({ path: d, name: edBase(d) || "/", note: `${edTilde(d)}${v.names.length ? " — " + v.names.join(", ") : ""}`, kind: "actor" }))]);
+  groups.push(["Agents' folders", theirs.map(([d, v]) => ({ path: d, name: edBase(d) || "/", note: `${edTilde(d)}${v.names.length ? " — " + v.names.join(", ") : ""}`, kind: "actor" }))]);
   const seen = new Set(theirs.map(([d]) => d));
   groups.push(["Recent", edRecent().filter((d) => d !== ed.root && !seen.has(d) && has(d))
     .map((d) => ({ path: d, name: edBase(d) || "/", note: edTilde(d), kind: "recent" }))]);
@@ -526,7 +526,7 @@ function edMenu(row, x, y) {
     row && dir ? item(ED_DIR_GLYPH.open, "Show this folder alone", () => edGo(p)) : null,
     sep(),
     galaxia && ((state.home && state.home.harnesses) || []).length
-      ? item(ED_ACTOR_GLYPH, row && !dir ? "Start an actor on this file…" : "Start an actor here…",
+      ? item(ED_ACTOR_GLYPH, row && !dir ? "Start an agent on this file…" : "Start an agent here…",
         () => edStartOpen(p, dir, x, y)) : null,
     sep(),
     item("M5.25 5.25V3.5a1 1 0 0 1 1-1h6.25a1 1 0 0 1 1 1v6.25a1 1 0 0 1-1 1H10.75M3.5 5.25h6.25a1 1 0 0 1 1 1v6.25a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V6.25a1 1 0 0 1 1-1z",

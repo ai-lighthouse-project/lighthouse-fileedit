@@ -266,7 +266,7 @@ export function edAvatars(writers, what) {
   if (!writers.length) return null;
   const many = writers.length > 1;
   return el("span", { class: "ed-avs" + (many ? " many" : ""),
-    title: `${many ? `${writers.length} actors changed ${what}` : `Changed ${what}`} in the last ${edWindowSaid()}:\n`
+    title: `${many ? `${writers.length} agents changed ${what}` : `Changed ${what}`} in the last ${edWindowSaid()}:\n`
       + writers.map((w) => `${edWriterName(w)}, ${ago(w.at)}${w.closed ? " (closed, change waiting for you)" : ""}`).join("\n") },
     ...writers.slice(0, 3).map((w) => edAvatarButton(w, "ed-tree-av")), many ? el("span", { class: "n", text: String(writers.length) }) : null);
 }
@@ -658,7 +658,7 @@ export function edAgentMarks(s) {
   const A = s.A, doc = v.state.doc, out = new Map();
   for (const m of list) {
     const from = Math.min(m.from, doc.length), to = Math.min(Math.max(m.to, from), doc.length), color = edWhoColor(m.a);
-    const attributes = { title: `Changed by ${m.a ? edWhoName(m.a) : "an actor"}`, ...(color ? { style: `--who: ${color}` } : {}) };
+    const attributes = { title: `Changed by ${m.a ? edWhoName(m.a) : "an agent"}`, ...(color ? { style: `--who: ${color}` } : {}) };
     const last = doc.lineAt(Math.max(from, to - 1)).number;
     for (let n = doc.lineAt(from).number; n <= last && out.size < 20000; n++) {
       const at = doc.line(n).from;
@@ -754,11 +754,11 @@ function edConflictWidget(A) {
       const agent = c.agent, who = agent ? edActor(agent.gatherer, agent.channel) : null;   // an actor's change through
       const put = agent && agent.put;                // its tools (editor_edit), held for the reader
       if (put && agent.why === "approve") {          // Review: its proposal, accepted or rejected
-        const nm = who ? edWhoName(who) : "An actor";
+        const nm = who ? edWhoName(who) : "An agent";
         what = { rewrote: `${nm} proposes to change these lines`, deleted: `${nm} proposes to delete these lines`, added: `${nm} proposes to add lines here` }[kind];
         picks = [
           pick("theirs", "Accept", c.theirs ? "Replace these lines with its lines (written to disk)" : "Delete these lines"),
-          pick("mine", "Reject", "Keep these lines. The actor is told."),
+          pick("mine", "Reject", "Keep these lines. The agent is told."),
           kind === "rewrote" ? pick("both", "Keep both", "Keep these lines, with its lines after them") : null];
       } else if (c.asked) {                          // On disk: Always ask -- the file changed on disk, outside the editor
         const nm = name || "Something";
@@ -815,11 +815,11 @@ function edConflictWidget(A) {
 // Who made a conflict: every actor whose change landed from the first of its lines' changes (`since`) to its last.
 function edConflictBy(s, c) {
   if (c.agent) {                                     // one put in by an actor's tools: that actor
-    const a = edActor(c.agent.gatherer, c.agent.channel), name = a ? edWhoName(a) : "An actor";
+    const a = edActor(c.agent.gatherer, c.agent.channel), name = a ? edWhoName(a) : "An agent";
     return { label: name, names: [name] };
   }
   const ws = edWriters(edEntry(s.path)).filter((w) => w.at >= (c.since ?? c.at) - ED_CREDIT[0] && w.at <= c.at + ED_CREDIT[1]).reverse();
-  return { label: ws.length > 1 ? `${ws.length} actors` : ws.length ? edWriterName(ws[0]) : "", names: ws.map(edWriterName) };
+  return { label: ws.length > 1 ? `${ws.length} agents` : ws.length ? edWriterName(ws[0]) : "", names: ws.map(edWriterName) };
 }
 export function edConflicts(s) {
   const v = s.view, list = (s.state && s.state.conflicts) || [];
@@ -1099,13 +1099,13 @@ function edBoxOpen(s, c) {
   box.note = el("div", { class: "ed-cf-again", hidden: "" });
   box.err = el("div", { class: "ed-cf-err", hidden: "" });
   const agent = c.agent, who = agent ? edActor(agent.gatherer, agent.channel) : null, color = agent ? edWhoColor(who) : null;
-  const nm = agent ? (who ? edWhoName(who) : "An actor") : edConflictBy(s, c).label;
+  const nm = agent ? (who ? edWhoName(who) : "An agent") : edConflictBy(s, c).label;
   const btn = (label, title, f, cls) => el("button", { type: "button", class: cls || null, title, onclick: (ev) => { ev.preventDefault(); f(); } }, label);
   box.dom = el("div", { class: "ed-cf editing" + (agent ? " from-actor" : ""), style: color ? `--who: ${color}` : null },
     el("div", { class: "ed-cf-head" }, agent && who && who.avatar ? el("span", { class: "ed-avs" }, el("img", { src: avatarSrc(who.avatar), alt: "", draggable: "false" })) : null,
       el("span", { class: "what", text: `Editing ${nm ? `${nm}'s` : "the file's"} lines to replace yours above` }),
       el("span", { class: "grow" }),
-      btn("Accept edit", agent ? "Replace your lines above with these. The actor is told what you changed." : "Replace your lines above with these",
+      btn("Accept edit", agent ? "Replace your lines above with these. The agent is told what you changed." : "Replace your lines above with these",
         () => edBoxDone(s, c.id), "primary"),
       btn("Cancel", "Close without changing anything", () => { edBoxClose(s, c.id); edConflicts(s); edHead(); })),
     box.note,
@@ -1451,8 +1451,8 @@ export function edHead() {
   if (ed.changes && ed.changes.path !== ed.file) edDrawChanges();          // another file: its list closed
   const changed = edChangedChip(s, writers);
   const zoned = s && st && (st.zone || []).length ? edKeep("zone", "span", { class: "ed-zone-chip",
-    title: "Lines you edited since opening the file. Actors' changes to them are asked about, not merged. Cleared when the file closes." },
-    "Conflict zone", edKeep("zone-clear", "button", { type: "button", title: "Clear the conflict zone so actors' changes merge in as usual",
+    title: "Lines you edited since opening the file. Agents' changes to them are asked about, not merged. Cleared when the file closes." },
+    "Conflict zone", edKeep("zone-clear", "button", { type: "button", title: "Clear the conflict zone so agents' changes merge in as usual",
       onclick: () => edClearZone(s) }, "Clear")) : null;
   const by = edByChip(writers);
   edHeadPut([
@@ -1462,8 +1462,8 @@ export function edHead() {
       title: nc && nasked !== nc ? "Go to the first conflict" : "Go to the first change",
       onclick: () => edToConflict(s) }, said) : el("span", { class: `ed-status ${cls}`, role: "status", text: said }),
     np > 1 && !nb ? edKeep("all", "span", { class: "ed-all" },
-      edKeep("all-accept", "button", { type: "button", title: "Accept all proposed changes and write them to disk. Their actors are told.", onclick: () => edSettleAll(s, "theirs") }, "Accept all"),
-      edKeep("all-reject", "button", { type: "button", title: "Reject all proposed changes. Their actors are told.", onclick: () => edSettleAll(s, "mine") }, "Reject all")) : null,
+      edKeep("all-accept", "button", { type: "button", title: "Accept all proposed changes and write them to disk. Their agents are told.", onclick: () => edSettleAll(s, "theirs") }, "Accept all"),
+      edKeep("all-reject", "button", { type: "button", title: "Reject all proposed changes. Their agents are told.", onclick: () => edSettleAll(s, "mine") }, "Reject all")) : null,
     edProposedChip(np), zoned, by, ...edAddedParts("who", s), changed,
     s && s.note ? el("span", { class: "ed-status bad", text: s.note }) : null,
     edKeep("people", "span", { class: "ed-people" },
@@ -1500,7 +1500,7 @@ export function edByChip(writers) {
     edKeep("writers-avs", "span", { class: "ed-avs" }, ...writers.slice(0, 4).map((w) => edKeep(`writer:${edKey(w)}`, "button", {
       type: "button", class: "ed-av", "aria-label": `Open ${edWriterName(w)}`, title: `${edWriterName(w)} changed this file ${ago(w.at)} · click to open it`,
       onclick: () => edShowActor(w) }, edAvatar(w)))),
-    many ? el("span", { class: "lbl", text: `${writers.length} actors changing it` }) : null,
+    many ? el("span", { class: "lbl", text: `${writers.length} agents changing it` }) : null,
     edKeep("writers-changes", "button", { type: "button", class: "ed-chs" + (ed.changes ? " on" : ""), "aria-pressed": ed.changes ? "true" : "false",
       title: `What ${many ? "they" : "it"} changed in this file in the last ${edWindowSaid()}`, onclick: () => edChanges() }, "Changes"));
 }
@@ -1543,7 +1543,7 @@ export function edMount() {
     ed.head = el("div", { class: "ed-head" });
     ed.body = el("div", { class: "ed-body" + (ed.wrap ? " wrap" : "") });
     for (const f of edAdded.down) ed.body.addEventListener("mousedown", f, true);   // before CodeMirror's
-    ed.side = el("aside", { class: "ed-changes files", hidden: "", "aria-label": "Actor's changes" });
+    ed.side = el("aside", { class: "ed-changes files", hidden: "", "aria-label": "Agent's changes" });
     edWindowLoad();
     ed.win = el("div", { class: "ed-win" }, edWindowPick());
     const nav = ed.nav = el("nav", { class: "ed-tree", id: "ed-files", "aria-label": "Files" }, ed.bar, ed.win, ed.tree);
