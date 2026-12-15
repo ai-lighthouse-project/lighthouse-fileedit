@@ -1,5 +1,5 @@
 // The editor the Files and LaTeX apps build on (this library's panel: galaxia_fileedit/panel/), as the test app Filer
-// has it, alone (tests/filer/), on a dashboard of Galaxia's test harness (playwright.config.ts). Its header is drawn
+// has it, alone (tests/filer/), on a dashboard of Lighthouse's test harness (playwright.config.ts). Its header is drawn
 // again every few seconds (editor.js's ED_TICK) and at each edit, and its file tree as each listing comes in: a control
 // of either pressed still takes the click at its release, drawn again in between -- here at the press itself, every
 // time.
@@ -28,7 +28,7 @@ async function openFiler(page: Page, files: Record<string, string>) {
       if (e.name in files) e.writers = [{ gatherer: GATHERER, channel: CODEX_CHANNEL, at: NOW - 60, how: "modified" }];
     await route.fulfill({ json: got });
   });
-  // opened, and its agent put with it in its task (Galaxia's openApp: an app opened for an agent is only opened)
+  // opened, and its agent put with it in its task (Lighthouse's openApp: an app opened for an agent is only opened)
   const opened = await openApp(page, { data: { app: "filer", gatherer: GATHERER, folder: dir, channel: CODEX_CHANNEL } });
   expect(opened.ok()).toBe(true);
   await openActor(page, CODEX); // its task's app opened with it

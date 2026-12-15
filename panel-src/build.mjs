@@ -1,6 +1,6 @@
 // Bundles entry.mjs into galaxia_fileedit/panel/vendor/editor.js (the library's panel), and the licenses of every
 // package in it into editor.LICENSE beside it. Run: npm ci && npm run build (here, in panel-src/), with GALAXIA naming
-// a checkout of Galaxia (default: ../../galaxia, beside this repository): the dashboard's highlighter
+// a checkout of Lighthouse (default: ../../galaxia, beside this repository): the dashboard's highlighter
 // (@galaxia/ui/highlight, its frontend/packages/ui/src/highlight/) is bundled from there, so an actor's changes are
 // coloured as the dashboard's Chat colours them.
 import * as esbuild from "esbuild";
@@ -10,7 +10,7 @@ import path from "node:path";
 const GALAXIA = path.resolve(process.env.GALAXIA || path.join(import.meta.dirname, "../../galaxia"));
 const HIGHLIGHT = path.join(GALAXIA, "frontend/packages/ui/src/highlight/index.ts");
 if (!fs.existsSync(HIGHLIGHT)) {
-  console.error(`build: no ${HIGHLIGHT} -- GALAXIA=<a checkout of Galaxia> npm run build`);
+  console.error(`build: no ${HIGHLIGHT} -- GALAXIA=<a checkout of Lighthouse> npm run build`);
   process.exit(2);
 }
 const vendor = path.resolve(import.meta.dirname, "../galaxia_fileedit/panel/vendor");

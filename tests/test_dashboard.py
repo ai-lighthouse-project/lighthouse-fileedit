@@ -1,4 +1,4 @@
-"""FileEdit through a dashboard of Galaxia's (its test harness's, a process of its own) with the test app Filer
+"""FileEdit through a dashboard of Lighthouse's (its test harness's, a process of its own) with the test app Filer
 installed, on Filer's own origin: a file's bytes (edit/raw/<path>), served by the dashboard from disk -- sandboxed, in
 ranges -- and only to the app's own panel; a file shared by two panels, each with its own stream of it from the backend
 (edit/open, over the panel's connection: requests.stream), and changed on disk; the panel's last keys saved in one
@@ -12,7 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from filer_app import FILER  # (Galaxia's first)
+from filer_app import FILER  # (Lighthouse's first)
 from galaxia.testing import HomeBase, Panel, Platform
 
 import galaxia_fileedit
@@ -246,7 +246,7 @@ class ServerTest(HomeBase):
     def guard(self, channel, path):
         """What the apps say to agent `channel` about to change `path` with its harness's own edit tools, as its run's
         edit guard asks (POST /api/apps/guard): why it may not, else None. Asked with a run token of the agent's, minted
-        in the test's home, as a run's edit guard sends one: Galaxia refuses a call made as an agent with none."""
+        in the test's home, as a run's edit guard sends one: Lighthouse refuses a call made as an agent with none."""
         from galaxia.agents.execution.runtime import run_tokens
         query = urllib.parse.urlencode({"gatherer": "g", "channel": channel})
         status, got, _ = self.d.ask("POST", f"/api/apps/guard?{query}", {"path": path},
@@ -322,14 +322,14 @@ class ServerTest(HomeBase):
                 got(f"/api/fileedit/{outside}")
             self.assertEqual(no.exception.code, 404, outside)
         for gone in (f"{self.d.url}/api/fileedit/start.js", f"{self.origin}/_galaxia/fileedit/start.js"):
-            with self.assertRaises(urllib.error.HTTPError, msg=gone) as no:    # not the dashboard's, nor Galaxia's
+            with self.assertRaises(urllib.error.HTTPError, msg=gone) as no:    # not the dashboard's, nor Lighthouse's
                 urllib.request.urlopen(urllib.request.Request(gone, headers={"Host": gone.split("/")[2]}), timeout=10)
             self.assertIn(no.exception.code, (403, 404), gone)
 
     def test_each_colour_the_panel_reads_is_one_galaxia_s_kit_gives_it(self):
         """Each of the dashboard's colours (its page's stylesheets declare them) the panel's stylesheets read, with no
         fallback, and do not set themselves, is one the panel kit's kit.css gives it (/_galaxia/kit.css, as this
-        Galaxia serves it): one left out would fall back to the panel's light value, and stay light in the dark
+        Lighthouse serves it): one left out would fall back to the panel's light value, and stay light in the dark
         theme; and none it gives is read with a fallback of the panel's own."""
         def text(url):
             with urllib.request.urlopen(urllib.request.Request(url, headers={"Host": url.split("/")[2]}),

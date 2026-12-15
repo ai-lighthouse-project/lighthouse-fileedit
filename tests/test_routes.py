@@ -1,5 +1,5 @@
-"""The panel's side of FileEdit -- its backend (the test app Filer's), run in this process against the fake Galaxia,
-on a folder's files as the shared files give them (Folder, below; Galaxia's own tests cover theirs): the listing says
+"""The panel's side of FileEdit -- its backend (the test app Filer's), run in this process against the fake Lighthouse,
+on a folder's files as the shared files give them (Folder, below; Lighthouse's own tests cover theirs): the listing says
 which dialog there is, the dialog answers, a page elsewhere gets none; Go to file's list; a file's kind says where it
 can be shown, and it is shown there; and the panel's code, served by the backend for any page of the app's origin."""
 
@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from filer_app import FILER, filer  # (Galaxia's first)
+from filer_app import FILER, filer  # (Lighthouse's first)
 from galaxia_app.testing import FakeGalaxia
 from galaxia_interface.errors import Invalid
 
@@ -21,8 +21,8 @@ PNG = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + bytes(range(200))
 
 
 class Folder:
-    """The shared files, as the fake Galaxia is given them (docs.*): a folder's listing, a file's kind, Go to file's
-    list -- what is not under the root, or not a folder, refused (Invalid), as Galaxia's are."""
+    """The shared files, as the fake Lighthouse is given them (docs.*): a folder's listing, a file's kind, Go to file's
+    list -- what is not under the root, or not a folder, refused (Invalid), as Lighthouse's are."""
 
     def listing(self, dir, root, since=None):  # noqa: A002 - the definition's name
         real = resolve(dir, root)
@@ -141,7 +141,7 @@ class PanelTest(unittest.TestCase):
 
 class PanelCodeTest(unittest.TestCase):
     """The panel's code (galaxia_fileedit.PANEL), served by the app's backend at fileedit/<path...> -- the panel's
-    /api/fileedit/... -- for any page of its origin (no instance named): each file as what it is, served by Galaxia
+    /api/fileedit/... -- for any page of its origin (no instance named): each file as what it is, served by Lighthouse
     from disk under the package's folder (Response.file_at's root, the app asking `docs`); nothing outside it."""
 
     def setUp(self):

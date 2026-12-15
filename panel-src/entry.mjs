@@ -2,7 +2,7 @@
 // share each file between everyone editing it (y-codemirror.next binds the two, with each other editor's cursor and
 // selection), and a language for a file's name, coloured with the page's own classes (LaTeX and BibTeX are
 // latex.mjs's); CodeMirror's lint display, a LaTeX build's problems marked on their lines; and, as `ui`, the
-// dashboard's own highlighter (Galaxia's @galaxia/ui/highlight, frontend/packages/ui/src/highlight/, from a Galaxia
+// dashboard's own highlighter (Lighthouse's @galaxia/ui/highlight, frontend/packages/ui/src/highlight/, from a Lighthouse
 // checkout: build.mjs), which colours an actor's changes to a file as the dashboard's Chat colours them.
 // Bundled by build.mjs into galaxia_fileedit/panel/vendor/editor.js, which the panel loads the first time it opens a
 // file.

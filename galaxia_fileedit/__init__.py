@@ -1,5 +1,5 @@
 """galaxia_fileedit: a folder's files, each text file edited live -- the user, the actors and the file on disk
-together, in live documents the app's backend holds -- and any other file shown, for a Galaxia app built on it (the
+together, in live documents the app's backend holds -- and any other file shown, for a Lighthouse app built on it (the
 Files app, the LaTeX editor). A library, not an app: an app's backend makes a FileEdit, its panel imports the panel's
 modules.
 
@@ -19,7 +19,7 @@ modules.
 
 Its panel's code is served by the app's own backend, from its own origin: FileEdit registers the route
 `fileedit/<path...>`, answered with the file of PANEL it names (Response.file_at), so a panel loads it at
-/api/fileedit/... (its backend's requests: Galaxia's panel kit). The app's module gives its own parts to edAdd
+/api/fileedit/... (its backend's requests: Lighthouse's panel kit). The app's module gives its own parts to edAdd
 (editor.js), then starts the panel (start.js's edStart), which connects it (`Galaxia.connect()`):
 
     <link rel="stylesheet" href="/api/fileedit/panel.css">
@@ -27,9 +27,9 @@ Its panel's code is served by the app's own backend, from its own origin: FileEd
     ...
     import { edStart } from "/api/fileedit/start.js";
 
-It imports only galaxia_app and galaxia_interface of Galaxia, which an app is given (it does not depend on them: an
-app's environment has Galaxia's copies, the ones it speaks with); and pycrdt, its one dependency, for the live
-documents. Of Galaxia's shared files (`galaxia.docs`, its manifest asking `docs`) it asks only the folders' listings,
+It imports only galaxia_app and galaxia_interface of Lighthouse, which an app is given (it does not depend on them: an
+app's environment has Lighthouse's copies, the ones it speaks with); and pycrdt, its one dependency, for the live
+documents. Of Lighthouse's shared files (`galaxia.docs`, its manifest asking `docs`) it asks only the folders' listings,
 a file's kind, Go to file's list, a new file, and the actors' changes to the files."""
 
 from . import chooser  # noqa: F401

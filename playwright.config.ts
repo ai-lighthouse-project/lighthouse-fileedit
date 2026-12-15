@@ -1,7 +1,7 @@
-// The file editor's browser tests, as an app's own repository runs them (Galaxia's galaxia/testing/README.md):
-// a dashboard of an installed Galaxia, on its test home, with the test app Filer installed and no other (`serve --app
-// tests/filer`: FileEdit alone, as the Files app and the LaTeX editor build on it), and Galaxia's Playwright helpers
-// linked in at e2e/galaxia (`e2e_path --link`). GALAXIA_PYTHON: the Python Galaxia and this library are installed in
+// The file editor's browser tests, as an app's own repository runs them (Lighthouse's galaxia/testing/README.md):
+// a dashboard of an installed Lighthouse, on its test home, with the test app Filer installed and no other (`serve --app
+// tests/filer`: FileEdit alone, as the Files app and the LaTeX editor build on it), and Lighthouse's Playwright helpers
+// linked in at e2e/galaxia (`e2e_path --link`). GALAXIA_PYTHON: the Python Lighthouse and this library are installed in
 // (default python3); GALAXIA_E2E_PORT: the dashboard's port.
 import { defineConfig, devices } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -41,7 +41,7 @@ export default defineConfig({
   webServer: {
     command: `${PYTHON} -m galaxia.testing.serve --app tests/filer --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}/api/home`,
-    // its control routes answered (/_test/attach: an agent put with the app as an app puts its own -- Galaxia's
+    // its control routes answered (/_test/attach: an agent put with the app as an app puts its own -- Lighthouse's
     // openApp, for an app opened with an agent)
     env: { ...process.env, GALAXIA_SERVE_TEST_CONTROL: "1" } as Record<string, string>,
     reuseExistingServer: false,

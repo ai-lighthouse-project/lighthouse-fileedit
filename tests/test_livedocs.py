@@ -2,7 +2,7 @@
 (pycrdt), which every panel editing it shares, with the file on disk one more of its editors -- what is written to the
 file merged in, around what the panels typed and did not save; the conflict zone, conflicts settled, a save, a panel's
 hold, an actor's change put in live or proposed, a file no panel has open opened for it; a folder's listing filled in
-with what the rooms say; and a panel's stream of a file, as frames. Ported from the tests Galaxia's platform had of its
+with what the rooms say; and a panel's stream of a file, as frames. Ported from the tests Lighthouse's platform had of its
 own (its tests/test_platform_editor.py, before its Python server was deleted)."""
 import base64
 import difflib
@@ -16,7 +16,7 @@ import time
 import unittest
 from unittest import mock
 
-from filer_app import FILER  # noqa: F401 - (Galaxia's first)
+from filer_app import FILER  # noqa: F401 - (Lighthouse's first)
 
 from pycrdt import Doc, Text
 
@@ -791,9 +791,9 @@ class PutTest(RoomBase):
 
 
 def listing(editors, directory, root, since=None, changed=None):
-    """A folder's listing as FileEdit's edit/list gives it: Galaxia's (its entries, folders first, then files, by name;
-    its room fields nothing, as Galaxia's are once it has no rooms) filled in by the live documents (`listed`) --
-    `changed`, who changed what in it (Galaxia's docs.writers), asked only where a conflict is to be credited."""
+    """A folder's listing as FileEdit's edit/list gives it: Lighthouse's (its entries, folders first, then files, by name;
+    its room fields nothing, as Lighthouse's are once it has no rooms) filled in by the live documents (`listed`) --
+    `changed`, who changed what in it (Lighthouse's docs.writers), asked only where a conflict is to be credited."""
     real = livedocs.resolve(directory, root)
     names = sorted(os.listdir(real), key=lambda n: (not os.path.isdir(os.path.join(real, n)), n.lower()))
     got = {"dir": directory, "entries": [{"name": n, "dir": os.path.isdir(os.path.join(real, n)), "pages": 0,
@@ -810,7 +810,7 @@ def listing(editors, directory, root, since=None, changed=None):
 
 
 class ListingTest(RoomBase):
-    """A folder's listing (Galaxia's) filled in with what the rooms say: the panels with a file open, its unsaved
+    """A folder's listing (Lighthouse's) filled in with what the rooms say: the panels with a file open, its unsaved
     changes, its conflicts with the disk, the actors' proposals waiting in it, and whose changes wait for the reader --
     a folder's of the files in it, all the way down."""
 
@@ -867,7 +867,7 @@ class ListingTest(RoomBase):
                    "src/c.py": [{"gatherer": "g", "channel": "c3", "at": now - 10, "how": "modified"}]}
         self.assertEqual(self.waiting(self.root, changed)["src"], ["c2"])
         got = listing(self.editors, self.root, self.root, since=now - 100, changed=changed)
-        self.assertEqual(got["asked"], [([self.root, self.root], now - 100)])   # who changed what, asked of Galaxia
+        self.assertEqual(got["asked"], [([self.root, self.root], now - 100)])   # who changed what, asked of Lighthouse
         room.conflicts["k"].since = time.time() - 90
         self.assertEqual(self.waiting(self.root, changed)["src"], ["c1", "c2"])
 
@@ -947,7 +947,7 @@ class LargeMergeTest(unittest.TestCase):
     that all between them is diffed (`_opcodes` leaves out only the ends alike) -- the calls made meanwhile not held
     for it: a folder's listing filled in, another open file's state; only the file merged waits (its room's lock).
     Slower meanwhile, as they share the interpreter's lock with the merge (each release of it, a call's system calls,
-    the merge's for up to sys.getswitchinterval()), but each a fraction of the merge. Galaxia's platform had this test
+    the merge's for up to sys.getswitchinterval()), but each a fraction of the merge. Lighthouse's platform had this test
     while it kept the live documents (its tests/test_platform_ts.py, LargeMergeTest: its home read while a worker
     merged a file)."""
 

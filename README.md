@@ -1,6 +1,6 @@
-# galaxia-fileedit
+# lighthouse-fileedit
 
-The file editor [Galaxia](https://github.com/galaxia-hq/Galaxia)'s Files app and LaTeX editor are built on: a folder's
+The file editor [Lighthouse](https://github.com/ai-lighthouse-project/lighthouse)'s Files app and LaTeX editor are built on: a folder's
 files, each text file edited live -- the user, the agents and the file on disk together, in live documents the app's
 own backend holds -- and any other file shown (an image, a PDF, a sound, a video). Its agents' file tools
 (`<app>_read`, `_edit`, `_write`, `_open`), the guard on their own edit tools, the mode (Live, Review, Hands off) and
@@ -20,14 +20,14 @@ e2e/                   its browser tests, on Filer
 
 ## Use
 
-An app's pyproject names it at a tag (`galaxia_app` is not a dependency: Galaxia gives an app its own copy):
+An app's pyproject names it at a tag (`galaxia_app` is not a dependency: Lighthouse gives an app its own copy):
 
 ```toml
 [project]
-dependencies = ["galaxia-fileedit @ git+https://github.com/galaxia-hq/galaxia-fileedit@v0.2.2"]
+dependencies = ["lighthouse-fileedit @ git+https://github.com/ai-lighthouse-project/lighthouse-fileedit@v0.2.2"]
 ```
 
-Galaxia installs an app with dependencies into an environment of its own, so the library is fetched as the app is,
+Lighthouse installs an app with dependencies into an environment of its own, so the library is fetched as the app is,
 with the same access to GitHub -- and its own dependency, pycrdt, from PyPI. Its manifest asks `docs` (and
 `edit_guard`, for the guard; `context`, for its agents told the mode), names the tools of FileEdit's it has, and
 declares the events `<app>.mode` and `<app>.on_disk`.
@@ -35,17 +35,17 @@ declares the events `<app>.mode` and `<app>.on_disk`.
 ### The live documents
 
 Each text file open live is one Yjs document (pycrdt) the app's backend holds -- one per file, shared by every
-instance and panel of the app (`galaxia_fileedit.livedocs`, the rules Galaxia's platform held them by before 0.2.0):
+instance and panel of the app (`galaxia_fileedit.livedocs`, the rules Lighthouse's platform held them by before 0.2.0):
 the user's panels each an editor of it, and the file on disk one more, what is written to it merged in around what was
 typed and not saved; the conflict zone, conflicts, and an agent's change put in live or proposed, as the mode says. A
 panel opens a file over a stream from its backend (`edit/open`, a Response.stream of frames: the panel kit's
 `galaxia.stream`) and sends its edits, cursor and hold to it (`edit/update`, `edit/aware`, `edit/hold`); a panel gone
 (`panels.on_close`) leaves the files it had open.
 
-Of Galaxia's shared files (`docs`) the library asks only what is not a live document: a folder's listing (each entry
+Of Lighthouse's shared files (`docs`) the library asks only what is not a live document: a folder's listing (each entry
 filled in with what the live documents say of it), a file's kind, Go to file's list, a new file or folder, an agent's
 changes to a file (`docs.changes`) and who changed what (`docs.writers`). An app's own code reads a file as its panels
-have it through FileEdit (`FileEdit.docs(here).view(path, root)`), not Galaxia's `here.docs`, which no longer holds
+have it through FileEdit (`FileEdit.docs(here).view(path, root)`), not Lighthouse's `here.docs`, which no longer holds
 them.
 
 Its backend makes a FileEdit in its `setup`:
@@ -78,7 +78,7 @@ edStart();
 </script>
 ```
 
-Galaxia's panel lint follows those imports into the installed package when told where it is:
+Lighthouse's panel lint follows those imports into the installed package when told where it is:
 
 ```sh
 python -m galaxia.testing.lint_panels --served "/api/fileedit/=$(python -c 'import galaxia_fileedit; print(galaxia_fileedit.PANEL)')"
@@ -86,13 +86,13 @@ python -m galaxia.testing.lint_panels --served "/api/fileedit/=$(python -c 'impo
 
 ## Develop
 
-A venv with Galaxia and this library installed (Python 3.11 or newer), and the browser tests' Node packages (Node 22,
+A venv with Lighthouse and this library installed (Python 3.11 or newer), and the browser tests' Node packages (Node 22,
 pnpm through corepack):
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install -e ../Galaxia                       # a checkout of Galaxia
-(cd ../Galaxia && node build.mjs)               # its platform's page, which the tests serve
+pip install -e ../Lighthouse                       # a checkout of Lighthouse
+(cd ../Lighthouse && node build.mjs)               # its platform's page, which the tests serve
 pip install -e .
 corepack pnpm install --frozen-lockfile
 corepack pnpm exec playwright install chromium firefox webkit
@@ -102,11 +102,11 @@ An app being changed with it installs it from here instead of its tag: `pip inst
 app's venv (pycrdt with it).
 
 `vendor/editor.js` is built from `panel-src/` (CodeMirror, Yjs and their languages at the versions its lockfile pins,
-and Galaxia's highlighter, taken from a Galaxia checkout so an agent's changes are coloured as Galaxia's Chat colours
+and Lighthouse's highlighter, taken from a Lighthouse checkout so an agent's changes are coloured as Lighthouse's Chat colours
 them):
 
 ```sh
-cd panel-src && npm ci && GALAXIA=../../Galaxia npm run build
+cd panel-src && npm ci && GALAXIA=../../Lighthouse npm run build
 ```
 
 ## Test
@@ -131,10 +131,10 @@ pin one, and move to the next by changing their pin.
 ## CI
 
 `.github/workflows/tests.yml` runs all of these on each pull request, push to `main` and tag (and by hand, against a
-Galaxia branch if given). Galaxia's repository is private, so CI checks it out with a deploy key:
+Lighthouse branch if given). Lighthouse's repository is private, so CI checks it out with a deploy key:
 
 1. `ssh-keygen -t ed25519 -N "" -C galaxia-fileedit-ci -f galaxia_deploy_key`
-2. In galaxia-hq/Galaxia, Settings > Deploy keys: add `galaxia_deploy_key.pub`, read-only.
+2. In ai-lighthouse-project/lighthouse, Settings > Deploy keys: add `galaxia_deploy_key.pub`, read-only.
 3. Here, Settings > Secrets and variables > Actions: a secret `GALAXIA_DEPLOY_KEY` holding `galaxia_deploy_key` (the
    private key). Then delete both files.
 

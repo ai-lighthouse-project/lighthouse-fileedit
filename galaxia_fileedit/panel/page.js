@@ -6,12 +6,12 @@
 // editor-open.js, editor-view.js, editor-send.js, recent.js, plain.js, start.js): each imports what it uses of the
 // others, and the app's own module -- the panel's one entry -- gives its parts to edAdd and starts the panel
 // (start.js's edStart). The libraries the panel loads before it, as plain scripts, are read as the globals they set:
-// the kit (agKit), the panel kit (Galaxia), marked and DOMPurify.
+// the kit (agKit), the panel kit (Lighthouse), marked and DOMPurify.
 const DASH = new URLSearchParams(location.search).get("host") || "";   // the dashboard's origin: its avatars
 export const PANE = null, SNAPSHOT = false;          // (the page's: a pane's frame, a snapshot -- never here)
 
 // ------------------------------------------------------------------ helpers (core/page/helpers.js's)
-export const el = window.agKit.el;                // the panels' kit (Galaxia's /_galaxia/kit.js)
+export const el = window.agKit.el;                // the panels' kit (Lighthouse's /_galaxia/kit.js)
 const svgEl = (tag, attrs = {}) => {
   const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);

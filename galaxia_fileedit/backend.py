@@ -4,15 +4,15 @@ LiveDocs, one per process, `FileEdit.live`), any other file shown. An app's `set
 `FileEdit(galaxia, called=...)`, which registers its handlers on the object -- its instances opened and closed, its
 panels gone, its agents' file tools, the guard on their own edit tools, and its panel's requests, a route each -- and
 then registers its own beside them: its other tools, its other routes (a path of its own), `takes_over`. Its manifest
-asks `docs` (Galaxia's: the folders' listings, a file's kind, Go to file's list, a new file, an actor's changes to a
-file and who changed what -- the live documents are not Galaxia's) and `edit_guard`, for the guard; `context`, for its
+asks `docs` (Lighthouse's: the folders' listings, a file's kind, Go to file's list, a new file, an actor's changes to a
+file and who changed what -- the live documents are not Lighthouse's) and `edit_guard`, for the guard; `context`, for its
 agents told the mode and what the user chose; its tools are those of FILE_TOOLS it names (`tools`, each <app>_<tool>),
 and its events `<app>.mode` and `<app>.on_disk`.
 
 Its panel's requests, each a route (`galaxia.requests`), answered as JSON -- a refusal as the platform answers one,
 {error: kind, message} with its status:
 
-    edit/list, about, raw/<path...>, files, choose, reveal, create  the folders (Galaxia's listing, each entry with what
+    edit/list, about, raw/<path...>, files, choose, reveal, create  the folders (Lighthouse's listing, each entry with what
                                                                     the live documents say of it: LiveDocs.listed), a
                                                                     file's kind (or that it is a folder) and bytes, Go
                                                                     to file's list, the system's dialogs, a new file
@@ -39,7 +39,7 @@ Its panel's requests, each a route (`galaxia.requests`), answered as JSON -- a r
                                                                     or not (the listing's `proposed`, folder by folder)
     mode                                                            its mode: GET it, POST {mode}
     on_disk                                                         how it takes changes on disk: GET it, POST {on_disk}
-    files/changes                                                   an actor's changes to the file open (Galaxia's)
+    files/changes                                                   an actor's changes to the file open (Lighthouse's)
 
 and, for any page of the app's origin, no instance named, the panel's code (the package's doc):
 
@@ -62,7 +62,7 @@ only <app>_open (tools=("open",)), and no guard (guard=False).
 
 Its agents change files with its tools, not their own. A file's MODE is that of the app's instances whose folder holds
 it -- open there or not -- and of those that have it open: the strictest of them. In review and handsoff, Claude Code's
-Edit and Write on any such file are refused (`guard`, Galaxia's edit_guard), pointing at <app>_edit; in live, on a file
+Edit and Write on any such file are refused (`guard`, Lighthouse's edit_guard), pointing at <app>_edit; in live, on a file
 open in one. A file in no instance's folder, and open in none, is read and written on disk:
 
     live        the change lands at once and is written to the file -- shown in the agent's hue where the file is
@@ -93,7 +93,7 @@ when it next changes a file: a message to an agent that never started would list
     <app>.mode             {mode, by}: the instance's mode (live until one is set)
     <app>.on_disk          {on_disk, by}: how the instance takes the files' changes on disk (zone until one is set)
 
-Of Galaxia, galaxia_app and galaxia_interface only; the live documents need pycrdt."""
+Of Lighthouse, galaxia_app and galaxia_interface only; the live documents need pycrdt."""
 
 import base64
 import functools
@@ -146,12 +146,12 @@ def resolve(path: str, root: str) -> str:
 
 
 class Docs:
-    """The files as FileEdit has them, for one instance (`FileEdit.docs(here)`): the calls it made of Galaxia's
-    `here.docs` before its live documents were its own, by the same names -- Galaxia's for the folders and the actors
+    """The files as FileEdit has them, for one instance (`FileEdit.docs(here)`): the calls it made of Lighthouse's
+    `here.docs` before its live documents were its own, by the same names -- Lighthouse's for the folders and the actors
     (`listing`, filled in with what the live documents say of each entry; `about`, `files`, `create`, `changes`,
     `writers`), the backend's own live documents (LiveDocs) for a file open live (`open`, `edit`, `aware`, `hold`,
     `state`, `view`, `put`, `save`, `settle`, `clear_zone`). Each refusal a GalaxiaError: a live document's, Invalid
-    (its words), as Galaxia's were."""
+    (its words), as Lighthouse's were."""
 
     def __init__(self, live: LiveDocs, here: Here):
         self.live, self.here = live, here
@@ -165,7 +165,7 @@ class Docs:
         except OSError as exc:
             raise Invalid(f"{exc.filename}: {exc.strerror or exc}" if exc.filename else str(exc)) from None
 
-    # -- Galaxia's: the folders, and the actors
+    # -- Lighthouse's: the folders, and the actors
 
     def listing(self, directory: str, root: str, since: Optional[float] = None) -> dict:
         got = self.here.docs.listing(directory, root, since)
@@ -221,7 +221,7 @@ class Docs:
 
 
 def panel_file_at(rel: str) -> Response:
-    """The file of the panel's code (PANEL) at `rel`, as its route answers it: served by Galaxia from disk, under the
+    """The file of the panel's code (PANEL) at `rel`, as its route answers it: served by Lighthouse from disk, under the
     package's folder (an app built on FileEdit asks `docs`, so it may serve a file under a root it names). NotFound:
     none there, or a path out of it."""
     full = os.path.realpath(os.path.join(PANEL, rel.strip("/")))
@@ -284,7 +284,7 @@ class FileEdit:
     FILE_TOOLS, or ("open",) for an app editing plain); `guard`: whether its agents' own edit tools are refused on a file
     of its folders, or open in it, as the mode says (its manifest asking `edit_guard`); `live`: its live documents (a
     LiveDocs of its own, by default: one per backend process, as an app makes one FileEdit) -- `docs(here)` the files
-    as it has them, for an app's own code (Docs: the live documents, and Galaxia's `here.docs` for the rest)."""
+    as it has them, for an app's own code (Docs: the live documents, and Lighthouse's `here.docs` for the rest)."""
 
     def __init__(self, galaxia: Any, called: str = "editor", tools: Sequence[str] = FILE_TOOLS, guard: bool = True,
                  live: Optional[LiveDocs] = None):
@@ -309,7 +309,7 @@ class FileEdit:
         return f"{self.name}_{t}"
 
     def docs(self, here: Here) -> Docs:
-        """The files as it has them, for the instance `here` (Docs): its live documents, and Galaxia's for the rest."""
+        """The files as it has them, for the instance `here` (Docs): its live documents, and Lighthouse's for the rest."""
         return Docs(self.live, here)
 
     def close(self) -> None:
@@ -402,9 +402,9 @@ class FileEdit:
 
         @get("edit/raw/<path...>")
         def raw(here, query, path):
-            """The bytes of the file, as Galaxia's `about` says to serve them -- by its path, so what it names
+            """The bytes of the file, as Lighthouse's `about` says to serve them -- by its path, so what it names
             beside it (a page's images) is found beside it: inline (an image, a PDF for pdf.js, a video, in ranges),
-            or (download) to be saved; served by Galaxia from disk. Sandboxed: a page or an SVG opened here runs
+            or (download) to be saved; served by Lighthouse from disk. Sandboxed: a page or an SVG opened here runs
             nothing that reaches the dashboard or the panel."""
             root = query.get("root") or "/"
             got = self.docs(_bound(here)).about("/" + path.lstrip("/"), root)

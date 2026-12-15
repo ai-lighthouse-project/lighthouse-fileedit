@@ -4,7 +4,7 @@ anything else) writes to the file is merged in as it lands, three ways, as versi
 file changed take its change, and the lines it changed in the conflict zone -- those the panels edited since the file
 was opened -- or that the panels changed too, differently, are a conflict: the panels' kept, the file's shown beside
 them, for a panel to take or not. Held in the app's backend process (FileEdit's `live`), one room per real file path,
-shared by all of the app's instances and panels -- what Galaxia's platform held for every app before (its
+shared by all of the app's instances and panels -- what Lighthouse's platform held for every app before (its
 livedocs.py, then its TypeScript port), rule by rule.
 
     a panel opens a file       `LiveDocs.join` (`open`: its stream, as frames): the file's document (made from the
@@ -65,7 +65,7 @@ What a panel's stream sends (`Opened`: frames, each (head, data) -- head {name, 
              agent}], zone: [[from, to]...], marks: [{from, to, gatherer, channel}]}
     failed   {error}: it could not be opened
 
-A folder's listing is Galaxia's (docs.listing); what the rooms say of its entries -- how many panels have each open,
+A folder's listing is Lighthouse's (docs.listing); what the rooms say of its entries -- how many panels have each open,
 its unsaved changes, its conflicts, the actors' proposals and whose changes wait -- is filled in here (`listed`)."""
 
 import base64
@@ -96,7 +96,7 @@ HOLDS = ("never", "zone", "ask")   # how a panel takes the file's changes on dis
 PUTS = ("live", "propose")  # how an actor's change is put in (Room.put): at once, or held for the panels to accept
 ROOT = "text"               # the document's one shared type: the file's text
 MAX_BYTES = 2_000_000       # the largest file opened
-TEMP = ".ag-edit"           # what a file being saved is written as first, beside it (Galaxia's listings leave it out)
+TEMP = ".ag-edit"           # what a file being saved is written as first, beside it (Lighthouse's listings leave it out)
 
 
 def b64(raw: bytes) -> str:
@@ -999,12 +999,12 @@ class LiveDocs:
 
     def listed(self, got: dict, directory: str, root: str,
                writers: Callable[[List[str], float], Dict[str, List[dict]]], since: Optional[float] = None) -> dict:
-        """Galaxia's listing of the directory (`got`: docs.listing's), each entry with what the rooms say of it: how
+        """Lighthouse's listing of the directory (`got`: docs.listing's), each entry with what the rooms say of it: how
         many panels have it open (`pages`), whether it has changes no one saved (`dirty`), its conflicts with the file
         on disk (`conflicts`), how many actors' proposals wait in it, open by a panel or not (`proposed`: a folder's, in
         the files in it), and the actors whose changes to it wait for the reader (`waiting`: [{gatherer, channel}]; a
         folder's, of the files in it, all the way down). `writers(dirs, since)`: who changed what in the folders
-        (Galaxia's docs.writers), asked only where a conflict with the disk is to be credited."""
+        (Lighthouse's docs.writers), asked only where a conflict with the disk is to be credited."""
         real = resolve(directory, root)
         entries = got.get("entries") or []
         for e in entries:

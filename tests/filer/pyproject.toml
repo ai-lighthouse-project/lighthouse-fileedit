@@ -1,5 +1,5 @@
 # Filer as a Python package: its module filer.backend, which its manifest's command names (`python -m filer.backend`).
-# galaxia_app is not a dependency here: Galaxia gives an app its own copy; nor is galaxia_fileedit, the library it is
+# galaxia_app is not a dependency here: Lighthouse gives an app its own copy; nor is galaxia_fileedit, the library it is
 # made of: this repository's own, installed with it (pip install -e . at its root).
 [build-system]
 requires = ["setuptools>=69"]

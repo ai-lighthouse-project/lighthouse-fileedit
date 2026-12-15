@@ -1,4 +1,4 @@
-"""The library's backend, FileEdit (the test app Filer's, tests/filer/), alone against the fake Galaxia: which
+"""The library's backend, FileEdit (the test app Filer's, tests/filer/), alone against the fake Lighthouse: which
 files its panels have open (`edit/opened`), what its agents' tools and the guard on their own edit tools do with a file
 open or not -- through its own live documents -- its mode and how it takes changes on disk, each told to its panels,
 and its mode to its agents; and a file opened live by its panels, over their streams (edit/open), each panel an editor
@@ -12,7 +12,7 @@ import threading
 import unittest
 from unittest import mock
 
-from filer_app import FILER, filer  # (Galaxia's first)
+from filer_app import FILER, filer  # (Lighthouse's first)
 from galaxia_app.testing import FakeGalaxia
 from galaxia_interface.errors import GalaxiaError
 from pycrdt import Doc, Text
@@ -224,7 +224,7 @@ class Frames:
 
 
 class Folder:
-    """Galaxia's listing of a folder, as it is once it has no live documents: its room fields nothing."""
+    """Lighthouse's listing of a folder, as it is once it has no live documents: its room fields nothing."""
 
     def listing(self, dir, root, since=None):  # noqa: A002 - the definition's name
         return {"dir": dir, "entries": [{"name": n, "dir": os.path.isdir(os.path.join(dir, n)), "pages": 0,
