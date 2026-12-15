@@ -76,7 +76,7 @@ function edSendOpen() {
   edSendClose();
   const ask = el("textarea", { class: "ed-send-ask", rows: "2", "aria-label": "What the agent should do with the lines",
     placeholder: "What should it do with them?" });
-  const list = el("div", { class: "ed-send-list", role: "listbox", "aria-label": "Actors" });
+  const list = el("div", { class: "ed-send-list", role: "listbox", "aria-label": "Agents" });
   const box = el("div", { class: "ed-sendpop", role: "dialog", "aria-label": "Send the selected lines to an agent" },
     el("div", { class: "ed-send-hd", text: `Send ${edSendLines(q)} of ${edBase(q.s.path)} to an agent` }),
     ask, list, el("div", { class: "ed-send-ft", text: "↵ send · ⇧↵ new line · ↑↓ choose agent · Esc close" }));
