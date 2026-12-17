@@ -1,4 +1,4 @@
-# Filer: a folder's files edited live, its agents' file tools, its edit guard -- galaxia_fileedit alone, the test app
+# Filer: a folder's files edited live, its agents' file tools, its edit guard -- lighthouse_fileedit alone, the test app
 # this library's own tests use (tests/test_*.py, e2e/), with nothing an app adds to it.
 name = "filer"
 label = "Filer"
@@ -6,7 +6,7 @@ version = "1"
 description = "a folder's files, edited live with your agents"
 instances = "many"
 access = "task"
-galaxia = "1.2"
+lighthouse = "1.2"
 instructions = """Filer edits the files of a folder live, the user and you together. Change files with filer_read,
 filer_edit, filer_write -- not your own edit tools -- and show the user one with filer_open."""
 

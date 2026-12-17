@@ -1,7 +1,7 @@
 """FileEdit: the backend of an app that edits a folder's files live (the package's doc) -- each text file shared with
 every panel of the app that has it open and with the file on disk, in live documents of the backend's own (livedocs.py:
-LiveDocs, one per process, `FileEdit.live`), any other file shown. An app's `setup(galaxia)` makes one,
-`FileEdit(galaxia, called=...)`, which registers its handlers on the object -- its instances opened and closed, its
+LiveDocs, one per process, `FileEdit.live`), any other file shown. An app's `setup(lighthouse)` makes one,
+`FileEdit(lighthouse, called=...)`, which registers its handlers on the object -- its instances opened and closed, its
 panels gone, its agents' file tools, the guard on their own edit tools, and its panel's requests, a route each -- and
 then registers its own beside them: its other tools, its other routes (a path of its own), `takes_over`. Its manifest
 asks `docs` (Lighthouse's: the folders' listings, a file's kind, Go to file's list, a new file, an actor's changes to a
@@ -9,7 +9,7 @@ file and who changed what -- the live documents are not Lighthouse's) and `edit_
 agents told the mode and what the user chose; its tools are those of FILE_TOOLS it names (`tools`, each <app>_<tool>),
 and its events `<app>.mode` and `<app>.on_disk`.
 
-Its panel's requests, each a route (`galaxia.requests`), answered as JSON -- a refusal as the platform answers one,
+Its panel's requests, each a route (`lighthouse.requests`), answered as JSON -- a refusal as the platform answers one,
 {error: kind, message} with its status:
 
     edit/list, about, raw/<path...>, files, choose, reveal, create  the folders (Lighthouse's listing, each entry with what
@@ -47,7 +47,7 @@ and, for any page of the app's origin, no instance named, the panel's code (the 
                                                                     /api/fileedit/<path...>
 
 A file open live is the backend's: one room per real path (LiveDocs), shared by every instance and panel of the app.
-A panel opens it over its own stream (`edit/open`, the panel kit's `galaxia.stream`), each panel an editor of the file
+A panel opens it over its own stream (`edit/open`, the panel kit's `lighthouse.stream`), each panel an editor of the file
 of its own (its seat: Request.panel), and sends its edits, its cursor and how it holds the file's changes on disk by
 its requests (`edit/update`, `edit/aware`, `edit/hold`); it tells the backend it has the file open (`edit/opened`),
 which keeps which instance has which file open -- for its agents' tools, the guard, and the mode -- until the panel
@@ -93,7 +93,7 @@ when it next changes a file: a message to an agent that never started would list
     <app>.mode             {mode, by}: the instance's mode (live until one is set)
     <app>.on_disk          {on_disk, by}: how the instance takes the files' changes on disk (zone until one is set)
 
-Of Lighthouse, galaxia_app and galaxia_interface only; the live documents need pycrdt."""
+Of Lighthouse, lighthouse_app and lighthouse_interface only; the live documents need pycrdt."""
 
 import base64
 import functools
@@ -103,8 +103,8 @@ import tempfile
 import threading
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from galaxia_app.app import STATUS, Caller, Here, Request, Response, ToolResult
-from galaxia_interface.errors import GalaxiaError, Invalid, NotFound
+from lighthouse_app.app import STATUS, Caller, Here, Request, Response, ToolResult
+from lighthouse_interface.errors import LighthouseError, Invalid, NotFound
 
 from . import chooser, livedocs
 from .livedocs import DocError, LiveDocs
@@ -130,7 +130,7 @@ PANEL_TYPES = {".mjs": "text/javascript; charset=utf-8", ".js": "text/javascript
                ".gif": "image/gif", ".wasm": "application/wasm"}
 
 
-class Changed(GalaxiaError):
+class Changed(LighthouseError):
     """A file open plain, saved over a change made on disk since the page read it: refused (409), the page to reload it
     or keep its own (`force`)."""
     kind = "conflict"
@@ -150,7 +150,7 @@ class Docs:
     `here.docs` before its live documents were its own, by the same names -- Lighthouse's for the folders and the actors
     (`listing`, filled in with what the live documents say of each entry; `about`, `files`, `create`, `changes`,
     `writers`), the backend's own live documents (LiveDocs) for a file open live (`open`, `edit`, `aware`, `hold`,
-    `state`, `view`, `put`, `save`, `settle`, `clear_zone`). Each refusal a GalaxiaError: a live document's, Invalid
+    `state`, `view`, `put`, `save`, `settle`, `clear_zone`). Each refusal a LighthouseError: a live document's, Invalid
     (its words), as Lighthouse's were."""
 
     def __init__(self, live: LiveDocs, here: Here):
@@ -279,31 +279,31 @@ def _since(query: Dict[str, str], default: Optional[float]) -> Optional[float]:
 
 
 class FileEdit:
-    """An app's file editing, registered on its `galaxia` object (module doc). `called`: what its agents are told it
+    """An app's file editing, registered on its `lighthouse` object (module doc). `called`: what its agents are told it
     is -- "the user's <called>" ("Files app", "LaTeX editor"); `tools`: the file tools its manifest names (all of
     FILE_TOOLS, or ("open",) for an app editing plain); `guard`: whether its agents' own edit tools are refused on a file
     of its folders, or open in it, as the mode says (its manifest asking `edit_guard`); `live`: its live documents (a
     LiveDocs of its own, by default: one per backend process, as an app makes one FileEdit) -- `docs(here)` the files
     as it has them, for an app's own code (Docs: the live documents, and Lighthouse's `here.docs` for the rest)."""
 
-    def __init__(self, galaxia: Any, called: str = "editor", tools: Sequence[str] = FILE_TOOLS, guard: bool = True,
+    def __init__(self, lighthouse: Any, called: str = "editor", tools: Sequence[str] = FILE_TOOLS, guard: bool = True,
                  live: Optional[LiveDocs] = None):
-        self.galaxia, self.called, self.tools = galaxia, called, tuple(tools)
+        self.lighthouse, self.called, self.tools = lighthouse, called, tuple(tools)
         self.live = live if live is not None else LiveDocs()
-        self.name = galaxia.app                                  # its tools <name>_<tool>, its events <name>.mode, ...
+        self.name = lighthouse.app                                  # its tools <name>_<tool>, its events <name>.mode, ...
         self.lock = threading.Lock()
         self.modes: Dict[str, str] = {}                          # instance id -> its mode, as its events say
         self.on_disks: Dict[str, str] = {}                       # instance id -> how it takes changes on disk, likewise
         self.used: set = set()                                   # the agents that used its file tools (channels)
         self.pages: Dict[str, Dict[str, Tuple[str, str]]] = {}   # a file open (real path) -> {page: (instance id, root)}
-        galaxia.instances.on_open(self.opened)
-        galaxia.instances.on_close(self.closed)
-        galaxia.panels.on_close(self.panel_closed)
+        lighthouse.instances.on_open(self.opened)
+        lighthouse.instances.on_close(self.closed)
+        lighthouse.panels.on_close(self.panel_closed)
         for t in self.tools:
-            galaxia.tools.handle(t, functools.partial(self._call, t))
+            lighthouse.tools.handle(t, functools.partial(self._call, t))
         if guard:
-            galaxia.edits.guard(self.guard)
-        self._routes(galaxia.requests)
+            lighthouse.edits.guard(self.guard)
+        self._routes(lighthouse.requests)
 
     def tool(self, t: str) -> str:
         return f"{self.name}_{t}"
@@ -375,7 +375,7 @@ class FileEdit:
             choose = chooser.name() if _on_this_machine(request) else None
             try:
                 got = self.docs(_bound(here)).listing(query.get("dir", ""), query.get("root", ""), _since(query, None))
-            except GalaxiaError as exc:             # a folder that cannot be listed can still be left by the dialog
+            except LighthouseError as exc:             # a folder that cannot be listed can still be left by the dialog
                 return Response.json({"error": exc.kind, "message": str(exc), "choose": choose},
                                      STATUS.get(exc.kind, 500))
             return {**got, "choose": choose}
@@ -428,7 +428,7 @@ class FileEdit:
             try:
                 opened = docs.open(query.get("path", ""), query.get("root", ""), request.panel, client,
                                    query.get("hold") or "zone")
-            except GalaxiaError as exc:             # not opened: said on the stream, which ends (its `failed`)
+            except LighthouseError as exc:             # not opened: said on the stream, which ends (its `failed`)
                 return Response.stream([livedocs.frame("failed", {"error": str(exc)})])
             return Response.stream(opened)
 
@@ -579,7 +579,7 @@ class FileEdit:
         here.events.insert([{"type": f"{self.name}.mode", "payload": {"mode": mode, "by": by}}])
         try:
             here.panels.tell({"mode": mode})
-        except GalaxiaError:
+        except LighthouseError:
             pass
         edit, write, read = self.tool("edit"), self.tool("write"), self.tool("read")
         said = {"live": f"Live: your edits to files in its folder ({edit}, {write}) land at once, and are written to "
@@ -596,7 +596,7 @@ class FileEdit:
                 continue
             try:
                 here.agents.tell(f"The user set the {self.called} to {said}", channel=channel, author="the user")
-            except GalaxiaError:
+            except LighthouseError:
                 pass
 
     # -- how it takes changes on disk
@@ -625,7 +625,7 @@ class FileEdit:
         here.events.insert([{"type": f"{self.name}.on_disk", "payload": {"on_disk": how, "by": by}}])
         try:
             here.panels.tell({"on_disk": how})
-        except GalaxiaError:
+        except LighthouseError:
             pass
 
     def _open_in(self, real: str) -> List[Tuple[Here, str]]:
@@ -635,16 +635,16 @@ class FileEdit:
             got = list(self.pages.get(real, {}).values())
         if not got:
             return []
-        insts = {i["id"]: i for i in self.galaxia.instances.list()}
+        insts = {i["id"]: i for i in self.lighthouse.instances.list()}
         out, seen = [], set()
         for iid, root in got:
             if iid in seen or iid not in insts:
                 continue
-            here = self.galaxia.at(insts[iid])
+            here = self.lighthouse.at(insts[iid])
             try:
                 if here.panels.count() == 0:        # its panels gone without saying so
                     continue
-            except GalaxiaError:
+            except LighthouseError:
                 continue
             seen.add(iid)
             out.append((here, root))
@@ -653,8 +653,8 @@ class FileEdit:
     def _covering(self, real: str) -> List[Here]:
         """The app's open instances whose folder holds the file, open there or not."""
         out = []
-        for i in self.galaxia.instances.list():
-            here = self.galaxia.at(i)
+        for i in self.lighthouse.instances.list():
+            here = self.lighthouse.at(i)
             top = os.path.realpath(here.instance.folder) if here.instance.folder else ""
             if top and (real == top or real.startswith(top.rstrip("/") + "/")):
                 out.append(here)
@@ -688,7 +688,7 @@ class FileEdit:
             self.used.add(caller.channel)
         try:
             return getattr(self, f"_tool_{tool}")(here, args, caller)
-        except GalaxiaError as exc:
+        except LighthouseError as exc:
             return ToolResult.error(str(exc))
 
     def _path(self, here: Here, args: dict, caller: Caller) -> str:
@@ -724,7 +724,7 @@ class FileEdit:
         """Whether its live documents have the file open now (a panel has it, or proposals wait in it)."""
         try:
             self.docs(here).state(real, root)
-        except GalaxiaError:
+        except LighthouseError:
             return False
         return True
 
@@ -736,7 +736,7 @@ class FileEdit:
             folder = dirs.pop()
             try:
                 got = self.docs(here).listing(folder, root)
-            except GalaxiaError:
+            except LighthouseError:
                 continue
             for e in got.get("entries") or []:
                 n = int(e.get("proposed") or 0)
@@ -887,7 +887,7 @@ class FileEdit:
                 state = docs.settle(p, root, cid, take, text=_opt(b, "text"), theirs=_opt(b, "theirs"),
                                     mine=_opt(b, "mine"))
                 done.append(cid)
-            except GalaxiaError as exc:
+            except LighthouseError as exc:
                 if not every:
                     raise
                 failed = str(exc)                   # (one changed since: the rest still settled)
@@ -915,12 +915,12 @@ class FileEdit:
         a = c["agent"] or {}
         channel = a.get("channel")
         found = []
-        for i in self.galaxia.instances.list():
-            here = self.galaxia.at(i)
+        for i in self.lighthouse.instances.list():
+            here = self.lighthouse.at(i)
             try:
                 if channel in here.agents.attached():
                     found.append(here)
-            except GalaxiaError:
+            except LighthouseError:
                 continue
         got = next((h for h in found if h.instance.id == a.get("instance")), None) or (found[0] if found else None)
         if got is None:
@@ -937,7 +937,7 @@ class FileEdit:
             msg += " The file keeps its lines there."
         try:
             got.agents.tell(msg, channel=channel, author="the user")
-        except GalaxiaError:
+        except LighthouseError:
             pass
 
 

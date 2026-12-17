@@ -1,7 +1,7 @@
-// The panel of an app built on galaxia_fileedit: the page around its code -- what the dashboard's own page gave the
+// The panel of an app built on lighthouse_fileedit: the page around its code -- what the dashboard's own page gave the
 // Editor when it was drawn there (frontend/src/core/page/helpers.js and the others), small and as it was, and the
-// dashboard reached through the panel kit's `galaxia` object (Galaxia.connect(), start.js) instead: the actors of its
-// group (`galaxia.agents.list`: their names, avatars, hues, folders, what they are doing), the theme, the agent in
+// dashboard reached through the panel kit's `lighthouse` object (Lighthouse.connect(), start.js) instead: the actors of its
+// group (`lighthouse.agents.list`: their names, avatars, hues, folders, what they are doing), the theme, the agent in
 // focus, and an intent the page asks of it (open-file). A module, as the rest are (editor.js, editor-tree.js,
 // editor-open.js, editor-view.js, editor-send.js, recent.js, plain.js, start.js): each imports what it uses of the
 // others, and the app's own module -- the panel's one entry -- gives its parts to edAdd and starts the panel
@@ -11,7 +11,7 @@ const DASH = new URLSearchParams(location.search).get("host") || "";   // the da
 export const PANE = null, SNAPSHOT = false;          // (the page's: a pane's frame, a snapshot -- never here)
 
 // ------------------------------------------------------------------ helpers (core/page/helpers.js's)
-export const el = window.agKit.el;                // the panels' kit (Lighthouse's /_galaxia/kit.js)
+export const el = window.agKit.el;                // the panels' kit (Lighthouse's /_lighthouse/kit.js)
 const svgEl = (tag, attrs = {}) => {
   const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
@@ -58,19 +58,19 @@ const ansiHtml = (t) => window.agEditor.ui.ansiHtml(t);
 // panel kit (ui.theme, start.js).
 export const shownTheme = () => (theme && theme.mode) || "light";
 // Its backend's `rest` by a path naming its Editor (/api/w/<gatherer>/<instance>/<rest>), not by its query as
-// galaxia.url names it: a file's bytes, shown in a frame, whose own relative URLs (a page's images, beside it) resolve
+// lighthouse.url names it: a file's bytes, shown in a frame, whose own relative URLs (a page's images, beside it) resolve
 // under that path -- a query would be lost to them.
-export const atEditor = (rest) => !galaxia || !galaxia.instance ? `/api/${rest}`
-  : `/api/w/${encodeURIComponent(galaxia.instance.group)}/${encodeURIComponent(galaxia.instance.id)}/${rest}`;
-// Its backend's routes, each through the panel kit's galaxia.request (start.js connects it first) -- its instance
-// named, and the panel's connection (X-Galaxia-Panel: what its backend knows the panel by, Request.panel) -- `query`
+export const atEditor = (rest) => !lighthouse || !lighthouse.instance ? `/api/${rest}`
+  : `/api/w/${encodeURIComponent(lighthouse.instance.group)}/${encodeURIComponent(lighthouse.instance.id)}/${rest}`;
+// Its backend's routes, each through the panel kit's lighthouse.request (start.js connects it first) -- its instance
+// named, and the panel's connection (X-Lighthouse-Panel: what its backend knows the panel by, Request.panel) -- `query`
 // its query, `body` its JSON body: its JSON answer; refused, an Error with the backend's words, its `kind` and its
 // `status`. `keep`: sent even if the panel goes meanwhile (taken away with its task, or the page closed), the request
 // outliving it -- as long as it is small enough for the browser to allow that (the kit sees to it).
-export const get = (path, query) => asked(() => galaxia.request(path, undefined, { query }));
-export const post = (path, body, keep = false) => asked(() => galaxia.request(path, body, { keepalive: keep }));
+export const get = (path, query) => asked(() => lighthouse.request(path, undefined, { query }));
+export const post = (path, body, keep = false) => asked(() => lighthouse.request(path, body, { keepalive: keep }));
 // An answer that is not JSON taken as none, as before.
-const asked = (ask) => !galaxia ? Promise.reject(new Error("The panel isn't connected yet."))
+const asked = (ask) => !lighthouse ? Promise.reject(new Error("The panel isn't connected yet."))
   : ask().then((got) => (got && typeof got === "object" ? got : {}));
 // A line over the panel for a moment: why nothing happened (features/layout/panes.js's, over the panes).
 export function paneNote(text) {
@@ -99,7 +99,7 @@ export function widthGrip(grip, key, node, prop, min, at) {
   grip.addEventListener("dblclick", () => { set(0); try { localStorage.removeItem(key); } catch (e) { /* this page only */ } });
 }
 
-// ------------------------------------------------------------------ the actors (galaxia.agents.list, start.js's)
+// ------------------------------------------------------------------ the actors (lighthouse.agents.list, start.js's)
 // As the dashboard's list has them -- those of the panel's group, which it may see (capability actors):
 // `state.home.gatherers`, one {name, agents: [{channel, name, last_user_message, avatar, avatar_hue, cwd, status:
 // [kind, said], last}]}; the harnesses an actor can be started on here (`harnesses`: [{name, label}]); and the home
@@ -189,10 +189,10 @@ export function fileBlock(b, lang) {
 }
 
 // ------------------------------------------------------------------ the dashboard around it
-export let galaxia = null;                           // the panel kit's object, once connected (start.js's edStart)
+export let lighthouse = null;                           // the panel kit's object, once connected (start.js's edStart)
 export let theme = null;                             // the dashboard's theme, {mode, vars}, as ui.theme says
-export function setGalaxia(g) { galaxia = g; }
+export function setLighthouse(g) { lighthouse = g; }
 export function setTheme(t) { theme = t; }
 // The instance the panel shows: its id (what this browser keeps per panel is kept by it), and its group.
-export const instanceId = () => (galaxia && galaxia.instance && galaxia.instance.id) || "";
-export const groupOf = () => (galaxia && galaxia.instance && galaxia.instance.group) || "";
+export const instanceId = () => (lighthouse && lighthouse.instance && lighthouse.instance.id) || "";
+export const groupOf = () => (lighthouse && lighthouse.instance && lighthouse.instance.group) || "";

@@ -13,9 +13,9 @@ import urllib.parse
 import urllib.request
 
 from filer_app import FILER  # (Lighthouse's first)
-from galaxia.testing import HomeBase, Panel, Platform
+from lighthouse.testing import HomeBase, Panel, Platform
 
-import galaxia_fileedit
+import lighthouse_fileedit
 
 from pycrdt import Doc, Text
 
@@ -86,7 +86,7 @@ class ServedTest(HomeBase):
 class ServerTest(HomeBase):
     """The pages' side, through a dashboard with the test app Filer (tests/filer/) installed: a file opened by a
     panel, its stream from the backend over the panel's own connection (edit/open through requests.stream over
-    /_galaxia/ws: each panel an editor of its own), edited and saved by its requests; and its backend's routes, on the
+    /_lighthouse/ws: each panel an editor of its own), edited and saved by its requests; and its backend's routes, on the
     app's own origin -- the panel's last keys and the save in one request (edit/update), the listing, a new file, its
     agents' tools as its mode says -- refused to any other origin; and the panel's code, served by its backend on the
     app's origin."""
@@ -247,7 +247,7 @@ class ServerTest(HomeBase):
         """What the apps say to agent `channel` about to change `path` with its harness's own edit tools, as its run's
         edit guard asks (POST /api/apps/guard): why it may not, else None. Asked with a run token of the agent's, minted
         in the test's home, as a run's edit guard sends one: Lighthouse refuses a call made as an agent with none."""
-        from galaxia.agents.execution.runtime import run_tokens
+        from lighthouse.agents.execution.runtime import run_tokens
         query = urllib.parse.urlencode({"gatherer": "g", "channel": channel})
         status, got, _ = self.d.ask("POST", f"/api/apps/guard?{query}", {"path": path},
                                     headers={"Authorization": f"Bearer {run_tokens.mint(channel, home=self.d.home)}"})
@@ -321,14 +321,14 @@ class ServerTest(HomeBase):
             with self.assertRaises(urllib.error.HTTPError, msg=outside) as no:
                 got(f"/api/fileedit/{outside}")
             self.assertEqual(no.exception.code, 404, outside)
-        for gone in (f"{self.d.url}/api/fileedit/start.js", f"{self.origin}/_galaxia/fileedit/start.js"):
+        for gone in (f"{self.d.url}/api/fileedit/start.js", f"{self.origin}/_lighthouse/fileedit/start.js"):
             with self.assertRaises(urllib.error.HTTPError, msg=gone) as no:    # not the dashboard's, nor Lighthouse's
                 urllib.request.urlopen(urllib.request.Request(gone, headers={"Host": gone.split("/")[2]}), timeout=10)
             self.assertIn(no.exception.code, (403, 404), gone)
 
-    def test_each_colour_the_panel_reads_is_one_galaxia_s_kit_gives_it(self):
+    def test_each_colour_the_panel_reads_is_one_lighthouse_s_kit_gives_it(self):
         """Each of the dashboard's colours (its page's stylesheets declare them) the panel's stylesheets read, with no
-        fallback, and do not set themselves, is one the panel kit's kit.css gives it (/_galaxia/kit.css, as this
+        fallback, and do not set themselves, is one the panel kit's kit.css gives it (/_lighthouse/kit.css, as this
         Lighthouse serves it): one left out would fall back to the panel's light value, and stay light in the dark
         theme; and none it gives is read with a fallback of the panel's own."""
         def text(url):
@@ -340,9 +340,9 @@ class ServerTest(HomeBase):
         dashboard = set().union(*(declared(text(f"{self.d.url}{href}"))
                                   for href in re.findall(r'<link[^>]+href="(/[^"]+\.css)"', page)))
         self.assertTrue(dashboard)
-        kit = declared(text(f"{self.origin}/_galaxia/kit.css"))
-        css = "\n".join(open(os.path.join(galaxia_fileedit.PANEL, f)).read()
-                        for f in sorted(os.listdir(galaxia_fileedit.PANEL)) if f.endswith(".css"))
+        kit = declared(text(f"{self.origin}/_lighthouse/kit.css"))
+        css = "\n".join(open(os.path.join(lighthouse_fileedit.PANEL, f)).read()
+                        for f in sorted(os.listdir(lighthouse_fileedit.PANEL)) if f.endswith(".css"))
         read = set(re.findall(r"var\((--[\w-]+)\)", css))
         self.assertEqual(sorted((read & dashboard) - declared(css) - kit), [])
         fallen_back = set(re.findall(r"var\((--[\w-]+)\s*,", css)) & kit     # a fallback of its own for one given:

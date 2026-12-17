@@ -11,11 +11,11 @@ import unittest
 from unittest import mock
 
 from filer_app import FILER, filer  # (Lighthouse's first)
-from galaxia_app.testing import FakeGalaxia
-from galaxia_interface.errors import Invalid
+from lighthouse_app.testing import FakeLighthouse
+from lighthouse_interface.errors import Invalid
 
-import galaxia_fileedit
-from galaxia_fileedit import chooser, resolve
+import lighthouse_fileedit
+from lighthouse_fileedit import chooser, resolve
 
 PNG = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + bytes(range(200))
 
@@ -52,7 +52,7 @@ class RoutesTest(unittest.TestCase):
         os.makedirs(os.path.join(self.root, "src"))
         with open(os.path.join(self.root, "src", "a.py"), "w") as fh:
             fh.write("x")
-        self.fake = FakeGalaxia(filer(), folder=FILER, docs=Folder())
+        self.fake = FakeLighthouse(filer(), folder=FILER, docs=Folder())
         self.addCleanup(self.fake.close)
         self.inst = self.fake.open(folder=self.root)
 
@@ -112,7 +112,7 @@ class PanelTest(unittest.TestCase):
         self.png = os.path.join(self.root, "figs", "a plot #1.png")
         with open(self.png, "wb") as fh:
             fh.write(PNG)
-        self.fake = FakeGalaxia(filer(), folder=FILER, docs=Folder())
+        self.fake = FakeLighthouse(filer(), folder=FILER, docs=Folder())
         self.addCleanup(self.fake.close)
         self.inst = self.fake.open(folder=self.root)
 
@@ -140,12 +140,12 @@ class PanelTest(unittest.TestCase):
 
 
 class PanelCodeTest(unittest.TestCase):
-    """The panel's code (galaxia_fileedit.PANEL), served by the app's backend at fileedit/<path...> -- the panel's
+    """The panel's code (lighthouse_fileedit.PANEL), served by the app's backend at fileedit/<path...> -- the panel's
     /api/fileedit/... -- for any page of its origin (no instance named): each file as what it is, served by Lighthouse
     from disk under the package's folder (Response.file_at's root, the app asking `docs`); nothing outside it."""
 
     def setUp(self):
-        self.fake = FakeGalaxia(filer(), folder=FILER, docs=Folder())
+        self.fake = FakeLighthouse(filer(), folder=FILER, docs=Folder())
         self.addCleanup(self.fake.close)
 
     def served(self, rel):
@@ -158,9 +158,9 @@ class PanelCodeTest(unittest.TestCase):
                           ("pdfjs/build/pdf.mjs", "text/javascript"), ("pdfjs/web/locale/en-US/viewer.ftl", "text/plain")):
             status, file = self.served(rel)
             self.assertEqual(status, 200, rel)
-            self.assertEqual(file["path"], os.path.realpath(os.path.join(galaxia_fileedit.PANEL, rel)), rel)
+            self.assertEqual(file["path"], os.path.realpath(os.path.join(lighthouse_fileedit.PANEL, rel)), rel)
             self.assertTrue(file["type"].startswith(kind), (rel, file["type"]))
-            self.assertEqual(file["root"], os.path.realpath(galaxia_fileedit.PANEL))
+            self.assertEqual(file["root"], os.path.realpath(lighthouse_fileedit.PANEL))
         inst = self.fake.open(folder=os.path.realpath(tempfile.gettempdir()))
         self.assertEqual(self.fake.request(inst, "GET", "fileedit/page.js").status, 200)   # an instance's page too
 

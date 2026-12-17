@@ -1,10 +1,10 @@
-// What galaxia_fileedit's panel (galaxia_fileedit/panel/) uses, as `window.agEditor`: CodeMirror 6 to edit in, Yjs to
+// What lighthouse_fileedit's panel (lighthouse_fileedit/panel/) uses, as `window.agEditor`: CodeMirror 6 to edit in, Yjs to
 // share each file between everyone editing it (y-codemirror.next binds the two, with each other editor's cursor and
 // selection), and a language for a file's name, coloured with the page's own classes (LaTeX and BibTeX are
 // latex.mjs's); CodeMirror's lint display, a LaTeX build's problems marked on their lines; and, as `ui`, the
-// dashboard's own highlighter (Lighthouse's @galaxia/ui/highlight, frontend/packages/ui/src/highlight/, from a Lighthouse
+// dashboard's own highlighter (Lighthouse's @lighthouse/ui/highlight, frontend/packages/ui/src/highlight/, from a Lighthouse
 // checkout: build.mjs), which colours an actor's changes to a file as the dashboard's Chat colours them.
-// Bundled by build.mjs into galaxia_fileedit/panel/vendor/editor.js, which the panel loads the first time it opens a
+// Bundled by build.mjs into lighthouse_fileedit/panel/vendor/editor.js, which the panel loads the first time it opens a
 // file.
 import { basicSetup } from "codemirror";
 import { EditorState, EditorSelection, StateEffect, StateField, Compartment, RangeSet } from "@codemirror/state";
@@ -32,7 +32,7 @@ import { latex, bibtex, latexStyles } from "./latex.mjs";
 import * as Y from "yjs";
 import { yCollab, yUndoManagerKeymap } from "y-codemirror.next";
 import { Awareness, encodeAwarenessUpdate, applyAwarenessUpdate, removeAwarenessStates } from "y-protocols/awareness";
-import { ansiHtml, guessWeb, hlLines, hlPart, langOfPath, tildePath } from "@galaxia/ui/highlight";
+import { ansiHtml, guessWeb, hlLines, hlPart, langOfPath, tildePath } from "@lighthouse/ui/highlight";
 
 // The page's code colours (its .hl-* classes, the Chat view's), by what the parser says each piece is.
 const highlight = syntaxHighlighting(tagHighlighter([

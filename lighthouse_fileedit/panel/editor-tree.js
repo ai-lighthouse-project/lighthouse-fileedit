@@ -3,7 +3,7 @@
 // closed, and the files folded away into a thin bar (edFoldTree). Under it the tree (edTree): each folder's entries,
 // folders first, with a twistie, an icon of its kind, guides down the levels and what actors and pages do to each;
 // moved through with the keys (edTreeKey), and a menu on a right-click (edMenu).
-import { ago, el, galaxia, get, ICONS, MAC, plural, post, state, statusOf, strokeIcon } from "./page.js";
+import { ago, el, lighthouse, get, ICONS, MAC, plural, post, state, statusOf, strokeIcon } from "./page.js";
 import { ed, edAddedMarks, edAvatars, edBase, edDir, edGo, edJoin, edKeepIn, edList, edOpen, edProposed, edPut, edTilde,
   edTreeWriters, edUnder, edWhoName, edWriters } from "./editor.js";
 import { edGoClose, edGoto, edNative, edNativeName, edNote } from "./editor-open.js";
@@ -525,7 +525,7 @@ function edMenu(row, x, y) {
     item(ICONS.folderNew, into === ed.root ? "New folder…" : `New folder in ${edBase(into)}…`, () => edNew(into, true)),
     row && dir ? item(ED_DIR_GLYPH.open, "Show this folder alone", () => edGo(p)) : null,
     sep(),
-    galaxia && ((state.home && state.home.harnesses) || []).length
+    lighthouse && ((state.home && state.home.harnesses) || []).length
       ? item(ED_ACTOR_GLYPH, row && !dir ? "Start an agent on this file…" : "Start an agent here…",
         () => edStartOpen(p, dir, x, y)) : null,
     sep(),

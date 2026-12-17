@@ -1,24 +1,24 @@
-// Bundles entry.mjs into galaxia_fileedit/panel/vendor/editor.js (the library's panel), and the licenses of every
-// package in it into editor.LICENSE beside it. Run: npm ci && npm run build (here, in panel-src/), with GALAXIA naming
-// a checkout of Lighthouse (default: ../../galaxia, beside this repository): the dashboard's highlighter
-// (@galaxia/ui/highlight, its frontend/packages/ui/src/highlight/) is bundled from there, so an actor's changes are
+// Bundles entry.mjs into lighthouse_fileedit/panel/vendor/editor.js (the library's panel), and the licenses of every
+// package in it into editor.LICENSE beside it. Run: npm ci && npm run build (here, in panel-src/), with LIGHTHOUSE naming
+// a checkout of Lighthouse (default: ../../lighthouse, beside this repository): the dashboard's highlighter
+// (@lighthouse/ui/highlight, its frontend/packages/ui/src/highlight/) is bundled from there, so an actor's changes are
 // coloured as the dashboard's Chat colours them.
 import * as esbuild from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 
-const GALAXIA = path.resolve(process.env.GALAXIA || path.join(import.meta.dirname, "../../galaxia"));
-const HIGHLIGHT = path.join(GALAXIA, "frontend/packages/ui/src/highlight/index.ts");
+const LIGHTHOUSE = path.resolve(process.env.LIGHTHOUSE || path.join(import.meta.dirname, "../../lighthouse"));
+const HIGHLIGHT = path.join(LIGHTHOUSE, "frontend/packages/ui/src/highlight/index.ts");
 if (!fs.existsSync(HIGHLIGHT)) {
-  console.error(`build: no ${HIGHLIGHT} -- GALAXIA=<a checkout of Lighthouse> npm run build`);
+  console.error(`build: no ${HIGHLIGHT} -- LIGHTHOUSE=<a checkout of Lighthouse> npm run build`);
   process.exit(2);
 }
-const vendor = path.resolve(import.meta.dirname, "../galaxia_fileedit/panel/vendor");
+const vendor = path.resolve(import.meta.dirname, "../lighthouse_fileedit/panel/vendor");
 const built = await esbuild.build({
   entryPoints: [path.join(import.meta.dirname, "entry.mjs")], bundle: true, minify: true, format: "iife",
   target: "es2020", outfile: path.join(vendor, "editor.js"), metafile: true, legalComments: "none",
-  alias: { "@galaxia/ui/highlight": HIGHLIGHT },
-  banner: { js: "/* The editor of galaxia_fileedit (the Files app, the LaTeX editor): CodeMirror 6 and Yjs, bundled by panel-src/build.mjs. Licenses: editor.LICENSE */" },
+  alias: { "@lighthouse/ui/highlight": HIGHLIGHT },
+  banner: { js: "/* The editor of lighthouse_fileedit (the Files app, the LaTeX editor): CodeMirror 6 and Yjs, bundled by panel-src/build.mjs. Licenses: editor.LICENSE */" },
 });
 
 const packages = new Set();

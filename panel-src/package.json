@@ -1,7 +1,7 @@
 {
-  "name": "galaxia-fileedit-panel",
+  "name": "lighthouse-fileedit-panel",
   "private": true,
-  "description": "galaxia_fileedit's panel (the Files app, the LaTeX editor): CodeMirror 6 and Yjs, bundled into galaxia_fileedit/panel/vendor/editor.js by build.mjs (with Lighthouse's highlighter, from a Lighthouse checkout: GALAXIA)",
+  "description": "lighthouse_fileedit's panel (the Files app, the LaTeX editor): CodeMirror 6 and Yjs, bundled into lighthouse_fileedit/panel/vendor/editor.js by build.mjs (with Lighthouse's highlighter, from a Lighthouse checkout: LIGHTHOUSE)",
   "type": "module",
   "scripts": {
     "build": "node build.mjs"

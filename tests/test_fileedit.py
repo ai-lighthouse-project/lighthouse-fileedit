@@ -13,17 +13,17 @@ import unittest
 from unittest import mock
 
 from filer_app import FILER, filer  # (Lighthouse's first)
-from galaxia_app.testing import FakeGalaxia
-from galaxia_interface.errors import GalaxiaError
+from lighthouse_app.testing import FakeLighthouse
+from lighthouse_interface.errors import LighthouseError
 from pycrdt import Doc, Text
 
-from galaxia_fileedit import chooser
+from lighthouse_fileedit import chooser
 
 
 def made(test, **kw):
-    """FakeGalaxia with Filer, and Filer's FileEdit -- closed after the test."""
+    """FakeLighthouse with Filer, and Filer's FileEdit -- closed after the test."""
     apps = []
-    fake = FakeGalaxia(lambda galaxia: apps.append(filer()(galaxia)), folder=FILER, **kw)
+    fake = FakeLighthouse(lambda lighthouse: apps.append(filer()(lighthouse)), folder=FILER, **kw)
     test.addCleanup(fake.close)
     test.addCleanup(apps[0].close)
     return fake, apps[0]
@@ -153,7 +153,7 @@ class FileEditTest(unittest.TestCase):
 
     def test_a_mode_set_while_the_stored_one_is_read_is_kept(self):
         fake, app = made(self)
-        here = fake.galaxia.at(fake.open(folder=self.root))
+        here = fake.lighthouse.at(fake.open(folder=self.root))
         read, done = here.events.read, []
 
         def slow(types, *a, **kw):                      # the panel's ask, as the user picks Review meanwhile
@@ -207,7 +207,7 @@ class Frames:
                     if data is not None:
                         value["update"] = data
                     self.got.put((head.get("name"), value))
-            except GalaxiaError:                    # (the fake closed as the test ends)
+            except LighthouseError:                    # (the fake closed as the test ends)
                 pass
             finally:
                 self.got.put(None)

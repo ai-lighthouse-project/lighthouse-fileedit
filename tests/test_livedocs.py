@@ -1,4 +1,4 @@
-"""The live documents (galaxia_fileedit/livedocs.py), as the app's backend holds them: each file open one Yjs document
+"""The live documents (lighthouse_fileedit/livedocs.py), as the app's backend holds them: each file open one Yjs document
 (pycrdt), which every panel editing it shares, with the file on disk one more of its editors -- what is written to the
 file merged in, around what the panels typed and did not save; the conflict zone, conflicts settled, a save, a panel's
 hold, an actor's change put in live or proposed, a file no panel has open opened for it; a folder's listing filled in
@@ -20,7 +20,7 @@ from filer_app import FILER  # noqa: F401 - (Lighthouse's first)
 
 from pycrdt import Doc, Text
 
-from galaxia_fileedit import livedocs
+from lighthouse_fileedit import livedocs
 
 
 def page_of(init: dict):

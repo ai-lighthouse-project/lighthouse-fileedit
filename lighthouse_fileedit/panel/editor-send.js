@@ -2,9 +2,9 @@
 // Text selected in the file open: a button beside it, "Send to an actor", opens a picker over the Editor -- a box for
 // what to ask, then the actors of the Editor's gatherer (not closed ones, but saved ones; its coordinator agent first) --
 // and the one picked is sent the user's words, then where the lines are and the lines themselves, as the user's own
-// message, as its Chat sends one (galaxia.agents.send, capability message_actors): it reads it as any message of theirs. The
+// message, as its Chat sends one (lighthouse.agents.send, capability message_actors): it reads it as any message of theirs. The
 // file is saved first, auto-saved, so the lines it reads there are the ones quoted; else the message says they are not.
-import { avatarSrc, el, galaxia, groupOf, state, statusOf, strokeIcon } from "./page.js";
+import { avatarSrc, el, lighthouse, groupOf, state, statusOf, strokeIcon } from "./page.js";
 import { ed, edBase, edDiskConflicts, edSave, edWhoColor, edWhoName } from "./editor.js";
 import { edNote } from "./editor-open.js";
 
@@ -72,7 +72,7 @@ function edSendActors() {
 // outside it, puts it away, the keys back in the file.
 function edSendOpen() {
   const q = edSendSel();
-  if (!q || !galaxia) return;
+  if (!q || !lighthouse) return;
   edSendClose();
   const ask = el("textarea", { class: "ed-send-ask", rows: "2", "aria-label": "What the agent should do with the lines",
     placeholder: "What should it do with them?" });
@@ -166,7 +166,7 @@ async function edSendGo(a) {
     saved = !unsaved() && !s.err;
   }
   try {
-    await galaxia.agents.send(a.channel, edSendText(words, q, saved));
+    await lighthouse.agents.send(a.channel, edSendText(words, q, saved));
     edNote(`Sent to ${name}`);
   } catch (e) {
     edNote(`Not sent: ${e.message}`, true);

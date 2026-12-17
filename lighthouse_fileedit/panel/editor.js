@@ -1,10 +1,10 @@
 // ------------------------------------------------------------------ the editor
-// The panel of an app built on galaxia_fileedit (the Files app's, the LaTeX editor's), loaded from its own backend
+// The panel of an app built on lighthouse_fileedit (the Files app's, the LaTeX editor's), loaded from its own backend
 // (/api/fileedit/: FileEdit's route), above the actors' panes in the dashboard's top row: its backend's routes on the
-// app's own origin -- the files shared live among them -- and the actors, through the panel kit's `galaxia` object
+// app's own origin -- the files shared live among them -- and the actors, through the panel kit's `lighthouse` object
 // (page.js); what an app adds to it, its own (edAdd: the LaTeX editor's build and PDF beside the file). A folder's tree,
 // any folder -- an actor's, or one typed, or the one above -- and its files to edit (live documents its backend holds:
-// galaxia_fileedit's livedocs.py): each file shared live by every panel of the app's that has it open -- their edits and
+// lighthouse_fileedit's livedocs.py): each file shared live by every panel of the app's that has it open -- their edits and
 // cursors shown as they type, each panel an editor of it of its own --
 // and the file on disk one more of its editors, so what an actor writes to it lands in the editor as it is
 // written, around what was typed and not saved, marked in that actor's hue until the next change on disk -- but for
@@ -18,7 +18,7 @@
 // this browser), a moment after each edit. The editor (CodeMirror and Yjs, vendor/editor.js) is loaded the first time a
 // file opens. A file that is not text -- an image, a PDF, a sound, a video, anything else -- is shown in its place, not
 // edited (editor-view.js).
-import { ago, avatarSrc, el, firstLine, galaxia, get, HUE_MAIN, ICONS, instanceId, MAC,
+import { ago, avatarSrc, el, firstLine, lighthouse, get, HUE_MAIN, ICONS, instanceId, MAC,
   plural, post, shownTheme, state, statusOf, strokeIcon, tildePath, widthGrip } from "./page.js";
 import { ED_TREE_FOLDED_KEY, edBar, edFetchList, edFoldTree, edOpenTo, edRemember, edReveal,
   edTree, edTreeWire } from "./editor-tree.js";
@@ -380,7 +380,7 @@ export async function edOpen(path, how = null, kept = null) {
   ytext.observe((ev, tr) => { if (tr.origin === "disk") edDiskMarks(s, ev.delta); });
   edStream(s, ED_REOPEN_MS[0]);
 }
-// The file's stream, from its backend (edit/open, through the panel kit's galaxia.stream: over the panel's own
+// The file's stream, from its backend (edit/open, through the panel kit's lighthouse.stream: over the panel's own
 // connection, this panel an editor of the file of its own), held as the instance takes changes on disk (ed.onDisk);
 // broken -- the connection gone, the dashboard or the backend restarted -- opened again, after `wait` ms, longer each
 // time it breaks again before it says anything.
@@ -416,7 +416,7 @@ function edStream(s, wait) {
   };
   let stream;
   try {
-    stream = s.stream = galaxia.stream("edit/open", { path, root: s.root, client: doc.clientID, hold: ed.onDisk || "zone" });
+    stream = s.stream = lighthouse.stream("edit/open", { path, root: s.root, client: doc.clientID, hold: ed.onDisk || "zone" });
   } catch (e) { s.err = e.message; edHead(); return; }
   s.live = true;
   stream.on((frame) => {
@@ -643,7 +643,7 @@ function edPlaceAt(s) {
   v.focus();                                         // (the panel's frame has the keys already, mostly)
   // the page asked to give its frame the keys, then the cursor put back: a frame's own script can't take them from the
   // page in every browser (Firefox's), as a panel made anew asks with no click of the reader's in it (ui.request_focus)
-  if (galaxia) galaxia.ui.requestFocus().then(() => { if (ed.s === s && s.view === v) v.focus(); }, () => {});
+  if (lighthouse) lighthouse.ui.requestFocus().then(() => { if (ed.s === s && s.view === v) v.focus(); }, () => {});
 }
 // The lines actors changed live through their tools (the state's `marks`), tinted in each one's hue -- as long as the
 // actor is not closed.
@@ -1566,7 +1566,7 @@ export function edMount() {
   if (!ed.root) {
     let dir = "";
     try { dir = localStorage.getItem(edRootKey()) || ""; } catch (e) { /* this page only */ }
-    edGo(dir || (galaxia && galaxia.instance && galaxia.instance.folder) || state.home.cwd || "/");
+    edGo(dir || (lighthouse && lighthouse.instance && lighthouse.instance.folder) || state.home.cwd || "/");
   }
   if (!ed.file) {                                    // the file it had open, opened again where it was
     const kept = edKeptFile();

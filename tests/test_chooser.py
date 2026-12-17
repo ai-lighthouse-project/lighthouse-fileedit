@@ -8,9 +8,9 @@ import threading
 import unittest
 from unittest import mock
 
-import filer_app  # noqa: F401 - Lighthouse's (and its galaxia_app) first
+import filer_app  # noqa: F401 - Lighthouse's (and its lighthouse_app) first
 
-from galaxia_fileedit import chooser
+from lighthouse_fileedit import chooser
 
 
 def done(stdout="", returncode=0, stderr=""):

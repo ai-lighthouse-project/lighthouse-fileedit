@@ -1,4 +1,4 @@
-// The editor the Files and LaTeX apps build on (this library's panel: galaxia_fileedit/panel/), as the test app Filer
+// The editor the Files and LaTeX apps build on (this library's panel: lighthouse_fileedit/panel/), as the test app Filer
 // has it, alone (tests/filer/), on a dashboard of Lighthouse's test harness (playwright.config.ts). Its header is drawn
 // again every few seconds (editor.js's ED_TICK) and at each edit, and its file tree as each listing comes in: a control
 // of either pressed still takes the click at its release, drawn again in between -- here at the press itself, every
@@ -7,8 +7,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Page } from "@playwright/test";
-import { appFrame, expect, openApp, test } from "./galaxia/test";
-import { CODEX, GATHERER, NOW, openActor } from "./galaxia/home";
+import { appFrame, expect, openApp, test } from "./lighthouse/test";
+import { CODEX, GATHERER, NOW, openActor } from "./lighthouse/home";
 
 const CODEX_CHANNEL = "019a1f2b-3c4d-7e5f-8a9b-0c1d2e3f4a5b";
 const SVG =
@@ -17,7 +17,7 @@ const SVG =
 /** A folder of the test's own holding `files`, opened in Filer in the Codex actor's task, above it -- each file changed
  * by the Codex actor a minute ago, as its folder's listings say (the actors' changes, as ag's hook records them). */
 async function openFiler(page: Page, files: Record<string, string>) {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "galaxia-filer-")));
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "lighthouse-filer-")));
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true }); // ("sub/name": in a folder of its own)
     fs.writeFileSync(path.join(dir, name), text);
@@ -121,7 +121,7 @@ test("each control of the editor's header takes its click though the header is d
 test("lines typed here and rewritten on disk are held in a box, and its rewrite accepted, the rest merged in", async ({
   page,
 }) => {
-  // the file's live document is its backend's (galaxia_fileedit's livedocs.py): opened over the panel's stream from it,
+  // the file's live document is its backend's (lighthouse_fileedit's livedocs.py): opened over the panel's stream from it,
   // what is typed sent to it, the change on disk merged there and sent back -- the lines typed, the conflict zone's
   const { dir, panel } = await openFiler(page, { "notes.txt": "first line\nsecond line\n" });
   const file = path.join(dir, "notes.txt");

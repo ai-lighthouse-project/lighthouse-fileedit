@@ -1055,7 +1055,7 @@ class LiveDocs:
     def _watching(self) -> None:
         """The looks' thread, started if none runs (with self.lock held: a file just opened)."""
         if self.thread is None and not self.stop.is_set():
-            self.thread = threading.Thread(target=self._watch, name="galaxia-fileedit-live-docs", daemon=True)
+            self.thread = threading.Thread(target=self._watch, name="lighthouse-fileedit-live-docs", daemon=True)
             self.thread.start()
 
     def _watch(self) -> None:
