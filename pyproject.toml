@@ -9,7 +9,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lighthouse-fileedit"
-version = "0.3.0"
+version = "0.3.1"
 description = "a folder's files edited live with your agents: the editor Lighthouse's apps build on (Files, LaTeX)"
 readme = "README.md"
 license = "MIT"

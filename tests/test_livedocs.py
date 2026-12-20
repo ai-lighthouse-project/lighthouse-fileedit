@@ -404,6 +404,26 @@ class RoomTest(RoomBase):
         self.assertEqual(len(room.zone), 2)
         self.assertEqual(room.zone[1][0], room.zone[1][1])
 
+    def test_each_state_says_the_document_s_change_it_is_of_an_edit_s_answer_its_own(self):
+        # (a panel draws the zone, marks and conflicts only from a state on its stream of after its own last edit:
+        # an edit's answer may come in after a later state on the stream, or before the edit's own)
+        room, c1, d1, t1 = self.open("p1", 1)
+        _, c2, d2, t2 = self.open("p2", 2)
+        drain(c1), drain(c2)
+        start = room.state()["rev"]
+        before = d1.get_state()
+        t1.insert(0, "# hi\n")
+        answer = room.edit("p1", d1.get_update(before))
+        self.assertGreater(answer["rev"], start)
+        for conn in (c1, c2):                                            # the edit's state, on every stream
+            states = [v for name, v in drain(conn) if name == "state"]
+            self.assertEqual([s["rev"] for s in states], [answer["rev"]])
+        self.write(self.disk() + "y = 2\n")
+        room.check()                                                     # the disk's: after it, on the stream
+        states = [v for name, v in drain(c1) if name == "state"]
+        self.assertGreater(states[-1]["rev"], answer["rev"])
+        self.assertEqual(states[-1]["zone"], room.state()["zone"])
+
     def test_a_line_in_the_zone_changed_by_the_actor_after_a_save_is_asked_about(self):
         room, conn, doc, text = self.open("p1")
         self.edit(room, "p1", doc, "return 1", "return 5")

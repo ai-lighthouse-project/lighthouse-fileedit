@@ -143,6 +143,55 @@ test("lines typed here and rewritten on disk are held in a box, and its rewrite 
   expect(fs.readFileSync(file, "utf8")).toBe("first line typed, rewritten\nsecond line\nthird line\n");
 });
 
+test("the conflict zone's lines stay tinted while keys come in faster than its backend answers", async ({ page }) => {
+  // its backend slow to take each burst of keys (as on a busy machine): the zone it answers with is in its places in
+  // the file -- the keys typed since not in it -- and drawn in the page's, a line after them was left untinted (a dark
+  // line flashing in the blue) until the next answer
+  await page.route("**/api/edit/update*", async (route) => {
+    await new Promise((r) => setTimeout(r, 300));
+    await route.continue();
+  });
+  const lines = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
+  const { panel } = await openFiler(page, { "notes.txt": lines.join("\n") + "\n" });
+  await panel.locator(".ed-row", { hasText: "notes.txt" }).click();
+  await expect(panel.locator(".cm-content")).toContainText("eight");
+  const line = (n: number) => panel.locator(".cm-content .cm-line").nth(n - 1);
+  for (const n of [3, 5, 7]) {
+    // edited at their start: the zone a few letters into each
+    await line(n).click();
+    await page.keyboard.press("Home");
+    await page.keyboard.type("ab ");
+  }
+  const zoned = panel.locator(".cm-content .cm-line.ed-zone");
+  await expect(zoned).toHaveCount(3);
+  await expect(zoned).toHaveText(["ab three", "ab five", "ab seven"]);
+  await expect(panel.locator(".ed-head .ed-zone-chip")).toBeVisible();
+
+  // every frame from now on: a line edited ("ab ...") drawn without the zone's tint
+  const frame = appFrame(page, "filer")!;
+  await frame.evaluate(() => {
+    const w = window as unknown as { untinted: string[] };
+    w.untinted = [];
+    const look = () => {
+      for (const l of document.querySelectorAll(".cm-content .cm-line"))
+        if (/^ab /.test(l.textContent || "") && !l.classList.contains("ed-zone")) w.untinted.push(l.textContent || "");
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await line(2).click();
+  await page.keyboard.press("Home");
+  await page.keyboard.type("typed fast before the second line, ", { delay: 15 });
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("and a line of its own", { delay: 15 });
+  // the backend caught up: the zone drawn from its answer, the lines typed in it
+  await expect(zoned).toHaveText(
+    ["typed fast before the second line, ", "and a line of its owntwo", "ab three", "ab five", "ab seven"],
+    { timeout: 10_000 },
+  );
+  expect(await frame.evaluate(() => (window as unknown as { untinted: string[] }).untinted)).toEqual([]);
+});
+
 /** From now on each press in the panel's file tree draws the tree again (edTree, as a listing come in does, whatever it
  * shows) before anything else has it -> how many presses there have been since. */
 async function treeDrawnAgainOnPress(page: Page): Promise<() => Promise<number>> {

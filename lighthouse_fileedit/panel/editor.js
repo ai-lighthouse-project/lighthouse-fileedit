@@ -372,7 +372,8 @@ export async function edOpen(path, how = null, kept = null) {
   if (edPlainPart()) return edPlainPart().open(path, how, kept, info, A, turn);   // edited plain: no live document
   const doc = new A.Y.Doc(), ytext = doc.getText("text"), awareness = new A.Awareness(doc);
   const s = ed.s = { A, path, root: "/", doc, ytext, awareness, stream: null, live: false, view: null, marks: null, markN: 0, boxes: new Map(),
-    epoch: null, state: null, err: "", note: "", out: [], sending: false, awareAt: null, who: null, info, how, at: kept ? kept.at : null };
+    epoch: null, state: null, placed: null, ack: 0, err: "", note: "", out: [], sending: false, awareAt: null, who: null, info, how,
+    at: kept ? kept.at : null };
   awareness.setLocalStateField("user", edMe());
   doc.on("update", (u, origin) => { if (origin !== "remote" && origin !== "disk") { s.out.push(u); edFlush(s); } });
   awareness.on("update", (_, origin) => { if (origin === "local") edAware(s); });
@@ -392,6 +393,7 @@ function edStream(s, wait) {
       if (s.epoch && s.epoch !== v.epoch) return edReopen(s);     // its backend started again: its document is another
       const first = !s.epoch;
       s.epoch = v.epoch;
+      s.placed = null;                               // its places drawn from the state after it (edPlaced)
       A.Y.applyUpdate(doc, v.update, "remote");
       if (!first) {                                  // back after the stream broke: what was typed meanwhile, sent
         const mine = A.Y.encodeStateAsUpdate(doc, v.sv);
@@ -405,10 +407,10 @@ function edStream(s, wait) {
       post("edit/opened", { path, root: s.root, open: true }).catch(() => {});
       edHead();
     },
-    update: (v) => A.Y.applyUpdate(doc, v.update, v.disk ? "disk" : "remote"),
+    update: (v) => { s.placed = null; A.Y.applyUpdate(doc, v.update, v.disk ? "disk" : "remote"); },   // placed: its state, next
     aware: (v) => A.applyAwarenessUpdate(awareness, v.update, "remote"),
     left: (v) => A.removeAwarenessStates(awareness, [v.client], "remote"),
-    state: (v) => { s.state = v; edZone(s); edAgentMarks(s); edConflicts(s); edAutoLater(s); edHead(); },   // after each edit, any page's, and the disk's
+    state: (v) => { s.state = s.placed = v; edZone(s); edAgentMarks(s); edConflicts(s); edAutoLater(s); edHead(); },   // after each edit, any page's, and the disk's
     failed: (v) => {
       if (!s.epoch && how !== "edit") { edClose(); return edShow(path, { ...info, text: false, why: `${v.error}.` }); }   // not text after all
       s.err = v.error; s.failed = true; if (s.stream) s.stream.close(); edHead();
@@ -536,6 +538,11 @@ export function edView(s) {
     create: () => A.Decoration.none,
     update(deco, tr) {
       deco = deco.map(tr.changes);
+      if (!s.plain && edOwnEdit(tr)) {               // what is typed here, tinted at once, as the backend will have it
+        const lines = edZoneLines(tr.state.doc, edChangedRanges(tr));
+        deco = deco.update({ filter: (from) => !lines.has(from), sort: true,
+          add: [...lines].map((at) => A.Decoration.line({ class: "ed-zone" }).range(at)) });
+      }
       for (const e of tr.effects) if (e.is(setZone)) deco = e.value;
       return deco;
     },
@@ -579,6 +586,7 @@ export function edView(s) {
         A.EditorView.updateListener.of((u) => {
           if (u.docChanged && s.plain) s.plain.edited(s);
           if (u.docChanged && s.top) s.top = u.changes.mapPos(s.top);     // the line at the top, where edits moved it
+          if (s.zone && u.transactions.some(edOwnEdit)) s.zone.sig = "";  // tinted here: the backend's zone drawn again
           if (u.selectionSet) edPlaceMoved(s);
           if (u.selectionSet || u.focusChanged || u.geometryChanged) edSendPlace();   // its Send to an actor (editor-send.js)
         }),
@@ -649,8 +657,9 @@ function edPlaceAt(s) {
 // actor is not closed.
 export function edAgentMarks(s) {
   const v = s.view;
-  if (!v || !s.agents) return;
-  const list = ((s.state && s.state.marks) || []).map((m) => ({ ...m, a: edActor(m.gatherer, m.channel) }))
+  const placed = edPlaced(s);
+  if (!v || !s.agents || !placed) return;
+  const list = (placed.marks || []).map((m) => ({ ...m, a: edActor(m.gatherer, m.channel) }))
     .filter((m) => !m.a || statusOf(m.a)[0] !== "closed");
   const sig = JSON.stringify(list.map((m) => [m.from, m.to, m.channel, edWhoColor(m.a)]));
   if (sig === s.agents.sig) return;
@@ -669,18 +678,48 @@ export function edAgentMarks(s) {
 }
 // The conflict zone (the state's `zone`: ranges of the document), drawn: each line a range is on, or an empty one is at.
 function edZone(s) {
-  const v = s.view, list = (s.state && s.state.zone) || [];
-  if (!v || !s.zone) return;
-  const sig = JSON.stringify(list);
+  const v = s.view, placed = edPlaced(s);
+  if (!v || !s.zone || !placed) return;
+  const list = placed.zone || [], sig = JSON.stringify(list);
   if (sig === s.zone.sig) return;
   s.zone.sig = sig;
-  const A = s.A, doc = v.state.doc, lines = new Set();
-  for (const [a, b] of list) {
+  const A = s.A, lines = edZoneLines(v.state.doc, list);
+  v.dispatch({ effects: s.zone.set.of(A.Decoration.set([...lines].map((at) => A.Decoration.line({ class: "ed-zone" }).range(at)), true)) });
+}
+// The lines (their starts) ranges of `doc` are on: [from, to] each, an empty one the line it is at.
+function edZoneLines(doc, ranges) {
+  const lines = new Set();
+  for (const [a, b] of ranges) {
     const from = Math.min(a, doc.length), to = Math.min(Math.max(b, from), doc.length);
     const last = doc.lineAt(Math.max(from, to - 1)).number;
     for (let n = doc.lineAt(from).number; n <= last && lines.size < 20000; n++) lines.add(doc.line(n).from);
   }
-  v.dispatch({ effects: s.zone.set.of(A.Decoration.set([...lines].map((at) => A.Decoration.line({ class: "ed-zone" }).range(at)), true)) });
+  return lines;
+}
+// The backend's latest state from the file's stream (`s.placed`), if its places in the file -- the zone, actors' marks,
+// conflicts -- are where this page has the lines; else null, and they are drawn from the next. A state says where the
+// lines are in the file as the backend has it: drawn in this page's -- some keys ahead, the lines after them moved -- a
+// tint would land on the line before or after its own, until the next state (a line of the conflict zone flashing
+// untinted as keys come in fast). Its places are the page's when nothing typed here is unsent or unanswered (edBehind),
+// and the state is of after this page's last edit (its `rev`, the backend's count of the document's changes, at least
+// that edit's answer's: `s.ack`) -- the stream's states come in order with the others' edits and the disk's (each
+// update on it the document's before its state comes: none placed between the two), but an edit's answer comes over a
+// request of its own, beside the stream: after a later state on it, or before the edit's own state; it is only its
+// `rev`, the file's state the stream's. Meanwhile what is drawn is moved with each edit (the fields' map) and what is
+// typed here tinted at once (`zone`); drawn anew from the state once the last edit sent is answered (edFlush), or as the
+// state comes in.
+const edBehind = (s) => !!(s.sending || (s.out && s.out.length));
+const edPlaced = (s) => (s.placed && !edBehind(s) && !(s.placed.rev < s.ack) ? s.placed : null);
+// An edit made in this page: typed, deleted, pasted, dropped, cut (CodeMirror's user events) -- not another page's, the
+// disk's, nor an undo (the live document's own, y-codemirror's), which come in through the live document with none.
+const ED_OWN_EVENTS = ["input", "delete", "move"];
+const edOwnEdit = (tr) => tr.docChanged && ED_OWN_EVENTS.some((e) => tr.isUserEvent(e));
+// What an edit put in, and where it took something out (an empty range), in the document after it -- as the backend
+// puts a page's edit in the conflict zone (livedocs.py's Room._moved).
+function edChangedRanges(tr) {
+  const out = [];
+  tr.changes.iterChangedRanges((fromA, toA, fromB, toB) => out.push([fromB, toB]));
+  return out;
 }
 async function edClearZone(s) {
   try { s.state = await post("edit/zone/clear", { path: s.path, root: s.root }); s.err = ""; }
@@ -826,11 +865,14 @@ export function edConflicts(s) {
   if (!v || !s.conflicts) return;
   for (const id of [...s.boxes.keys()]) if (!list.some((c) => c.id === id)) edBoxClose(s, id);   // settled elsewhere
   for (const c of list) if (s.boxes.has(c.id)) edBoxAgain(s, c, s.boxes.get(c.id));
-  const sig = JSON.stringify(list.map((c) => [c.id, c.from, c.to, c.theirs, edConflictBy(s, c), s.boxes.has(c.id) ? s.boxes.get(c.id).n : null]));
+  const placed = edPlaced(s);                       // drawn where the lines are in this page (edPlaced), else at the next
+  if (!placed) return;
+  const drawn = placed.conflicts || [];
+  const sig = JSON.stringify(drawn.map((c) => [c.id, c.from, c.to, c.theirs, edConflictBy(s, c), s.boxes.has(c.id) ? s.boxes.get(c.id).n : null]));
   const shown = new Set();
   v.state.field(s.conflicts.field).between(0, v.state.doc.length, (from, to, d) => { if (d.spec.cf) shown.add(d.spec.cf); });
-  if (sig === s.conflicts.sig && list.every((c) => shown.has(c.id))) return;
-  try { edDrawConflicts(s, list); s.conflicts.sig = sig; }
+  if (sig === s.conflicts.sig && drawn.every((c) => shown.has(c.id))) return;
+  try { edDrawConflicts(s, drawn); s.conflicts.sig = sig; }
   catch (err) { console.error("the conflicts were not drawn:", err); }   // drawn at the next state, or tick
 }
 function edDrawConflicts(s, list) {
@@ -1255,7 +1297,10 @@ function edFlush(s) {
     const u = s.out.length === 1 ? s.out[0] : s.A.Y.mergeUpdates(s.out);
     s.out = [];
     try {
-      s.state = await post("edit/update", { path: s.path, root: s.root, update: edB64(u) });
+      // its answer, the backend's change that was this edit (edPlaced) -- not the file's state: the stream's, in order,
+      // may be of after it already
+      const got = await post("edit/update", { path: s.path, root: s.root, update: edB64(u) });
+      s.ack = Math.max(s.ack, Number(got && got.rev) || 0);
       s.err = "";
     } catch (e) {
       s.out.unshift(u);
@@ -1263,7 +1308,10 @@ function edFlush(s) {
       setTimeout(() => edFlush(s), 2000);
     }
     s.sending = false;
-    if (ed.s === s) { edHead(); if (s.out.length && !s.err) edFlush(s); }
+    if (ed.s !== s) return;
+    edHead();
+    if (s.out.length && !s.err) edFlush(s);
+    else if (!s.out.length) { edZone(s); edAgentMarks(s); edConflicts(s); }   // every edit here answered: drawn, if placed (edPlaced)
   }, ED_SEND);
 }
 // This page's user and cursor, to the others: at most one request at a time, the latest after it.

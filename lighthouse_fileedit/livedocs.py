@@ -61,8 +61,9 @@ What a panel's stream sends (`Opened`: frames, each (head, data) -- head {name, 
     aware    {} + another panel's cursor (a y-protocols awareness update)
     left     {client}: a panel gone
     state    the file's state, after each edit, any panel's and the disk's: {dirty, missing, error, changed, saved,
-             pages, now, hold, asking, conflicts: [{id, from, to (UTF-16), base, theirs, at, since, zone, asked,
-             agent}], zone: [[from, to]...], marks: [{from, to, gatherer, channel}]}
+             pages, now, rev (the document's changes so far), hold, asking, conflicts: [{id, from, to (UTF-16),
+             base, theirs, at, since, zone, asked, agent}], zone: [[from, to]...], marks: [{from, to, gatherer,
+             channel}]} -- an edit's answer (edit/update) the same state, its `rev` the edit's
     failed   {error}: it could not be opened
 
 A folder's listing is Lighthouse's (docs.listing); what the rooms say of its entries -- how many panels have each open,
@@ -387,13 +388,16 @@ class Room:
         self.marks: List[list] = []                 # the lines actors put in live (`put`): [start, end, gatherer, channel]
         self.conns: Dict[str, Conn] = {}
         self.idle_since: Optional[float] = time.time()   # when its last panel went (none came yet: when it opened)
-        self._moves = self.text.observe(self._move)
+        self.rev = 0                                # the document's changes so far, any panel's or this one's: a state
+        self._moves = self.text.observe(self._move)  # says the one it is of (`rev`), a panel drawing its places only
+                                                     # from one of after its own last edit
 
     def _move(self, event) -> None:
         """Each conflict's lines, the conflict zone and the actors' marks, moved with an edit to the document, any
         panel's or this one's (pycrdt's delta, which counts UTF-8 bytes): what is put in a conflict's lines, or at their
         edges, theirs; what is put inside the zone's ranges, or a mark's, not at their edges, theirs. A panel's edit is
         put in the zone: what it put in, and where it took something out (an empty range)."""
+        self.rev += 1
         if not self.conflicts and not self.zone and not self.marks and not self._from_page:
             return
         at = 0
@@ -474,7 +478,7 @@ class Room:
     def state(self) -> dict:
         raw = str(self.text).encode("utf-8")
         return {"dirty": self.dirty, "missing": self.missing, "error": self.error, "changed": self.changed,
-                "saved": self.saved, "pages": len(self.conns), "now": time.time(),
+                "saved": self.saved, "pages": len(self.conns), "now": time.time(), "rev": self.rev,
                 "conflicts": [{"id": c.id, "from": _utf16(raw, c.start), "to": _utf16(raw, c.end), "base": c.base,
                                "theirs": c.theirs, "at": c.at, "since": c.since, "zone": c.zone, "agent": c.agent,
                                "asked": c.asked} for c in sorted(self.conflicts.values(), key=lambda c: c.start)],

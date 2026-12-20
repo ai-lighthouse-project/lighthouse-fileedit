@@ -24,7 +24,7 @@ An app's pyproject names it at a tag (`lighthouse_app` is not a dependency: Ligh
 
 ```toml
 [project]
-dependencies = ["lighthouse-fileedit @ git+https://github.com/ai-lighthouse-project/lighthouse-fileedit@v0.3.0"]
+dependencies = ["lighthouse-fileedit @ git+https://github.com/ai-lighthouse-project/lighthouse-fileedit@v0.3.1"]
 ```
 
 Lighthouse installs an app with dependencies into an environment of its own, so the library is fetched as the app is,
